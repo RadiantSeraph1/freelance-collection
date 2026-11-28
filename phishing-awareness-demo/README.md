@@ -3,18 +3,20 @@
 An interactive, **educational** recreation of a bank-impersonation phishing page,
 built for security-awareness training and as a portfolio piece.
 
-It mimics the look of the real scams (clean mobile form, trust badges, a padlock
-in the text) and then **turns on the lights**: pressing *Continue* shows a
-teardown that names each red flag and explains exactly what a victim would have
-handed over.
+It mimics the look of the real scams across the **two steps they actually use** —
+a credential-harvest form (`index.html`) that advances to a fake OTP "verify it's
+you" screen (`otp.html`) — and then **turns on the lights**: completing the OTP
+step opens a teardown that names each red flag and explains exactly what a victim
+would have handed over.
 
 ## Ground rules this demo follows
 
 - **Fictional brand.** "NorthBay" is invented. It does not impersonate Fidelity,
   Fidimobile, or any real institution.
 - **Clearly labeled.** A persistent banner marks it as a training simulation.
-- **Inert.** The form has no backend. Field values are never read, stored, or
-  transmitted — submission only triggers the educational overlay. `noindex` is set.
+- **Inert.** Neither page has a backend. Field values and OTP digits are never
+  read, stored, or transmitted — step 1 just navigates to step 2, and step 2 only
+  triggers the educational overlay. `noindex` is set on both.
 
 ## What it teaches
 
@@ -25,4 +27,5 @@ handed over.
 
 ## Run
 
-Open `index.html` in a browser. No build step, no dependencies.
+Open `index.html` in a browser and click through to `otp.html`. No build step,
+no dependencies.

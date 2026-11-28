@@ -348,6 +348,10 @@
     </div>
   </div>
 
+  <div class="footnote" style="margin-top:18px;">
+    Step 1 of 2 — the next screen is where the scam asks for your one-time code.
+  </div>
+
   <div class="footnote">
     Educational demo. “NorthBay” is a fictional bank — any resemblance to a real
     institution is coincidental. Built to show how phishing pages mimic trusted
@@ -355,58 +359,14 @@
   </div>
 </div>
 
-<!-- Teardown -->
-<div class="overlay" id="overlay">
-  <div class="teardown">
-    <div class="stop"><span class="icon">!</span> You just got phished.</div>
-    <p class="lead">
-      On a real attack, pressing <b>Continue</b> would have sent everything above
-      to a criminal in seconds — and the next screen would ask for the one-time
-      code (OTP) texted to your phone, letting them log in and drain the account
-      <b>while you watched</b>.
-    </p>
-
-    <div class="harvested">
-      <b>What a real page like this would have stolen:</b> your name, full account
-      number, banking password, PIN, email, phone, and — on the next step — your
-      live OTP. In this demo, <b>none of it was read, stored, or sent anywhere.</b>
-    </div>
-
-    <p class="lead" style="margin-bottom:12px;"><b>How to spot it next time:</b></p>
-    <ul class="redflags">
-      <li><b>Wrong address.</b> The real bank lives on its own domain — not a random <i>something-xi.vercel.app</i> or lookalike URL. Always check the address bar.</li>
-      <li><b>Asks for secrets.</b> Banks never ask for your password, PIN, or full account number on an “update” form. Ever.</li>
-      <li><b>Wants your OTP.</b> A one-time code is for <i>you</i> to enter in the official app — never to type into a page or read aloud to anyone.</li>
-      <li><b>Manufactured urgency.</b> “Secure record update,” “verify now,” padlock emojis, and badges are pressure and fake trust cues.</li>
-      <li><b>Unsolicited link.</b> You arrived from a text/email you didn’t expect. Go to the bank directly instead — type the address or use the official app.</li>
-    </ul>
-
-    <button class="again" id="resetBtn">Run the demo again</button>
-  </div>
-</div>
-
 <script>
-  // Fully inert. We intercept submit purely to show the teaching overlay.
+  // Fully inert. Submit advances to the OTP step (as the real scam does).
   // No field values are read, kept, or transmitted.
   (function () {
     var form = document.getElementById('phishForm');
-    var overlay = document.getElementById('overlay');
-    var resetBtn = document.getElementById('resetBtn');
-
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      overlay.classList.add('open');
-      overlay.scrollTop = 0;
-    });
-
-    resetBtn.addEventListener('click', function () {
-      overlay.classList.remove('open');
-      form.reset();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    overlay.addEventListener('click', function (e) {
-      if (e.target === overlay) overlay.classList.remove('open');
+      window.location.href = 'otp.html';
     });
   })();
 </script>
