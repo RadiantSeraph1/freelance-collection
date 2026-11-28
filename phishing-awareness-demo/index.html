@@ -14,7 +14,7 @@
   <button class="icon-btn" aria-label="Back">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
   </button>
-  <div class="title">Account Update<small>Secure session</small></div>
+  <div class="title">Account Update Example<small>Training exercise</small></div>
   <button class="icon-btn" aria-label="Secure">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
   </button>
@@ -34,10 +34,10 @@
   <span>NorthBay never asks for your PIN, password, or one-time code by email, text, or phone.</span>
 </div>
 
-<div class="page">
+<div class="page"><p class="demo-notice">Illustrative fields only — disabled for your protection. Continue to review the security lesson.</p>
   <div class="hero">
     <h1>Confirm your details</h1>
-    <p>Review and update your record to keep your account active.</p>
+    <p>Review this example of a suspicious account update request.</p>
   </div>
 
   <!-- Inert: no action/method. Submit advances to step 2 via JS; values are never read. -->
@@ -47,22 +47,22 @@
 
       <div class="row">
         <label>First name <span class="req">*</span></label>
-        <input type="text" placeholder="James" />
+        <input disabled  type="text" placeholder="James" />
       </div>
       <div class="row">
         <label>Last name <span class="req">*</span></label>
-        <input type="text" placeholder="Carter" />
+        <input disabled  type="text" placeholder="Carter" />
         <div class="hint">As it appears on your account.</div>
       </div>
       <div class="row">
         <label>Email <span class="req">*</span></label>
-        <input type="email" placeholder="you@example.com" />
+        <input disabled  type="email" placeholder="you@example.com" />
       </div>
       <div class="row">
         <label>Mobile number <span class="req">*</span>
           <span class="flagchip" title="Harvested so the attacker can trigger a real OTP to your phone and ask for it on the next screen."><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2v20l3-2 3 2V2z" opacity=".0"/><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>flag</span>
         </label>
-        <input type="tel" placeholder="(201) 555-0142" />
+        <input disabled  type="tel" placeholder="(201) 555-0142" />
       </div>
     </div>
 
@@ -73,21 +73,21 @@
         <label>Account number <span class="req">*</span>
           <span class="flagchip" title="A real bank already knows your account number — it never asks you to retype it."><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>flag</span>
         </label>
-        <input type="text" inputmode="numeric" placeholder="13-digit account number" />
+        <input disabled  type="text" inputmode="numeric" placeholder="13-digit account number" />
         <div class="hint">13 digits, numbers only.</div>
       </div>
       <div class="row">
         <label>App password <span class="req">*</span>
           <span class="flagchip" title="No legitimate bank asks for your login password on an update form."><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>flag</span>
         </label>
-        <input type="password" placeholder="Enter password" />
+        <input disabled  type="password" placeholder="Enter password" />
         <div class="hint">Minimum 8 characters.</div>
       </div>
       <div class="row">
         <label>App PIN <span class="req">*</span>
           <span class="flagchip" title="Your PIN is a secret. A bank will never ask you to disclose it — by form, email, call, or text."><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>flag</span>
         </label>
-        <input type="text" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" />
+        <input disabled  type="text" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" />
       </div>
     </div>
 
@@ -97,7 +97,7 @@
   <div class="foot">
     <span class="lock">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      Secured session
+      Training exercise
     </span>
     &nbsp;·&nbsp; Step 1 of 2. “NorthBay” is a fictional bank used for security training; any resemblance to a real institution is coincidental.
   </div>
