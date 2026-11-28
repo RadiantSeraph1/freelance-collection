@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Phishing Awareness Demo — NorthBay Mobile (Training Simulation)</title>
+<style>
+  :root {
+    --navy: #16304f;
+    --navy-soft: #27496d;
+    --ink: #1b2733;
+    --muted: #7a8a9a;
+    --line: #e3e9ef;
+    --field: #f4f7fa;
+    --accent: #e8822a;
+    --danger: #c0392b;
+    --warn-bg: #fff4e5;
+    --warn-border: #f0b26b;
+    --page-bg: #dbe3ec;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--page-bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- Training banner: always visible, cannot be mistaken for a real page ---- */
+  .training-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: repeating-linear-gradient(
+      45deg, #2d1a00, #2d1a00 14px, #3a2400 14px, #3a2400 28px
+    );
+    color: #ffd79a;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 9px 14px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .training-bar span { color: #fff; }
+
+  .wrap {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 18px 14px 60px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(22, 48, 79, 0.10);
+    padding: 30px 26px 26px;
+  }
+
+  .masthead { text-align: center; }
+  .masthead h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 4px 0 2px;
+    letter-spacing: -0.01em;
+  }
+  .masthead .sub1 {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--navy-soft);
+    margin: 0 0 4px;
+  }
+  .masthead .sub2 {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .divider { height: 1px; background: var(--line); margin: 20px 0; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .brand .logo {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(22,48,79,0.12);
+    display: grid; place-items: center;
+  }
+  .brand .logo .dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: grid; place-items: center;
+    color: #fff; font-weight: 800; font-size: 19px;
+  }
+  .brand .name { font-size: 30px; font-weight: 800; color: var(--navy); }
+
+  .pill {
+    display: inline-block;
+    background: #eef2f6;
+    color: var(--navy-soft);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 9px 16px;
+    border-radius: 999px;
+  }
+
+  .section-label {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 26px 0 14px;
+  }
+
+  .field { margin-bottom: 22px; }
+  .field label {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 9px;
+  }
+  .field label .req { color: var(--danger); }
+  .field input {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--field);
+    border-radius: 14px;
+    padding: 16px 16px;
+    font-size: 16px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus {
+    border-color: var(--navy-soft);
+    box-shadow: 0 0 0 3px rgba(39,73,109,0.12);
+  }
+  .field .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  /* A small inline flag marker that teaches while the form is shown */
+  .flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--danger);
+    background: #fdece9;
+    border: 1px solid #f3c6bf;
+    border-radius: 6px;
+    padding: 1px 6px;
+    cursor: help;
+    vertical-align: middle;
+  }
+
+  .submit {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--navy-soft), var(--navy));
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 18px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .submit:active { transform: translateY(1px); }
+
+  .secured {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 22px;
+  }
+
+  /* ---- Teardown overlay ---- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 22, 33, 0.72);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 14px;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .overlay.open { display: flex; }
+  .teardown {
+    background: #fff;
+    max-width: 480px;
+    width: 100%;
+    border-radius: 20px;
+    padding: 26px 24px 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .teardown .stop {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 22px; font-weight: 800; color: var(--danger);
+    margin-bottom: 6px;
+  }
+  .teardown .stop .icon {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--danger); color: #fff;
+    display: grid; place-items: center; font-size: 20px;
+  }
+  .teardown p.lead { font-size: 15px; color: var(--ink); margin: 6px 0 18px; line-height: 1.5; }
+  .teardown p.lead b { color: var(--danger); }
+
+  .redflags { margin: 0 0 18px; padding: 0; list-style: none; }
+  .redflags li {
+    border: 1px solid var(--warn-border);
+    background: var(--warn-bg);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .redflags li b { color: #8a4b00; }
+
+  .harvested {
+    background: #f6f8fa;
+    border: 1px dashed #c6d2de;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .harvested b { color: var(--ink); }
+
+  .teardown .again {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 14px;
+    cursor: pointer;
+  }
+  .footnote {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 28px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="training-bar">
+  ⚠ TRAINING SIMULATION — <span>this is a fake phishing page built to teach you the warning signs.</span> No data is collected or sent.
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="masthead">
+      <h1>NorthBay Mobile Banking</h1>
+      <p class="sub1">Self Update</p>
+      <p class="sub2">Fill the forms to Complete.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="brand">
+      <div class="logo"><div class="dot">N</div></div>
+      <div class="name">NorthBay</div>
+    </div>
+    <span class="pill">SECURE RECORD UPDATE</span>
+
+    <!-- Inert: no action, no method. Submission is intercepted by JS for the teardown. -->
+    <form id="phishForm" autocomplete="off" novalidate>
+      <div class="section-label">Full name</div>
+
+      <div class="field">
+        <label>First name <span class="req">*</span></label>
+        <input type="text" placeholder="e.g. James" />
+        <div class="hint">enter your legal first and last name</div>
+      </div>
+
+      <div class="field">
+        <label>Last name <span class="req">*</span></label>
+        <input type="text" placeholder="e.g. Carter" />
+      </div>
+
+      <div class="field">
+        <label>Account number <span class="req">*</span>
+          <span class="flag" title="A real bank already knows your account number. It never asks you to type it into a form like this.">🚩 red flag</span>
+        </label>
+        <input type="text" inputmode="numeric" placeholder="13-digit account" />
+        <div class="hint">13 digits, numbers only</div>
+      </div>
+
+      <div class="field">
+        <label>App password <span class="req">*</span>
+          <span class="flag" title="No legitimate bank asks for your login password on a record-update form. Your password is for the official app or site only.">🚩 red flag</span>
+        </label>
+        <input type="password" placeholder="••••••••" />
+        <div class="hint">minimum 8 characters</div>
+      </div>
+
+      <div class="field">
+        <label>Email address <span class="req">*</span></label>
+        <input type="email" placeholder="you@example.com" />
+        <div class="hint">valid email required</div>
+      </div>
+
+      <div class="field">
+        <label>App PIN <span class="req">*</span>
+          <span class="flag" title="Your PIN is a secret. A bank will never ask you to disclose it — not by form, email, call, or text.">🚩 red flag</span>
+        </label>
+        <input type="text" inputmode="numeric" placeholder="4-digit pin" maxlength="4" />
+        <div class="hint">4-digit numeric pin</div>
+      </div>
+
+      <div class="field">
+        <label>Phone number <span class="req">*</span>
+          <span class="flag" title="Collected so the attacker can trigger a real OTP to your phone and ask you to hand it over on the next screen.">🚩 red flag</span>
+        </label>
+        <input type="tel" placeholder="(123) 456-7890" />
+        <div class="hint">10 digits, e.g. 1234567890</div>
+      </div>
+
+      <button type="submit" class="submit">Continue to Verification</button>
+    </form>
+
+    <div class="secured">🔒 secured · northbay mobile banking
+      <span class="flag" title="A padlock emoji in page text means nothing. It is not the browser's real lock icon and does not prove the site is genuine.">🚩 red flag</span>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Educational demo. “NorthBay” is a fictional bank — any resemblance to a real
+    institution is coincidental. Built to show how phishing pages mimic trusted
+    brands, so people learn to recognize and report them.
+  </div>
+</div>
+
+<!-- Teardown -->
+<div class="overlay" id="overlay">
+  <div class="teardown">
+    <div class="stop"><span class="icon">!</span> You just got phished.</div>
+    <p class="lead">
+      On a real attack, pressing <b>Continue</b> would have sent everything above
+      to a criminal in seconds — and the next screen would ask for the one-time
+      code (OTP) texted to your phone, letting them log in and drain the account
+      <b>while you watched</b>.
+    </p>
+
+    <div class="harvested">
+      <b>What a real page like this would have stolen:</b> your name, full account
+      number, banking password, PIN, email, phone, and — on the next step — your
+      live OTP. In this demo, <b>none of it was read, stored, or sent anywhere.</b>
+    </div>
+
+    <p class="lead" style="margin-bottom:12px;"><b>How to spot it next time:</b></p>
+    <ul class="redflags">
+      <li><b>Wrong address.</b> The real bank lives on its own domain — not a random <i>something-xi.vercel.app</i> or lookalike URL. Always check the address bar.</li>
+      <li><b>Asks for secrets.</b> Banks never ask for your password, PIN, or full account number on an “update” form. Ever.</li>
+      <li><b>Wants your OTP.</b> A one-time code is for <i>you</i> to enter in the official app — never to type into a page or read aloud to anyone.</li>
+      <li><b>Manufactured urgency.</b> “Secure record update,” “verify now,” padlock emojis, and badges are pressure and fake trust cues.</li>
+      <li><b>Unsolicited link.</b> You arrived from a text/email you didn’t expect. Go to the bank directly instead — type the address or use the official app.</li>
+    </ul>
+
+    <button class="again" id="resetBtn">Run the demo again</button>
+  </div>
+</div>
+
+<script>
+  // Fully inert. We intercept submit purely to show the teaching overlay.
+  // No field values are read, kept, or transmitted.
+  (function () {
+    var form = document.getElementById('phishForm');
+    var overlay = document.getElementById('overlay');
+    var resetBtn = document.getElementById('resetBtn');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      overlay.classList.add('open');
+      overlay.scrollTop = 0;
+    });
+
+    resetBtn.addEventListener('click', function () {
+      overlay.classList.remove('open');
+      form.reset();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  })();
+</script>
+</body>
+</html>
