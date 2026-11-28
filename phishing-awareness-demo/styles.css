@@ -147,3 +147,19 @@ svg { display: block; }
 .tips li svg { width: 15px; height: 15px; flex: none; color: var(--orange); margin-top: 2px; }
 .tips li b { color: var(--ink); }
 .sheet .again { width: 100%; height: 46px; border: 0; border-radius: 11px; background: var(--ink); color: #fff; font-size: 14.5px; font-weight: 650; cursor: pointer; }
+
+/* Clearly labelled educational card layout */
+body { background: #eeeae5; }
+.brandbar { background: #45484b; color: #fff; padding: 20px; border-bottom: 5px solid #ef7900; }
+.brandbar .tag { color: #fff; }
+.page { background: #fff; border: 1px solid #ded8d1; border-radius: 24px; margin: 18px auto 40px; width: calc(100% - 28px); padding-bottom: 24px; box-shadow: 0 8px 24px rgba(40,35,30,.07); }
+.hero { text-align: center; padding: 20px 18px 8px; }
+.hero h1 { font-size: 23px; }
+.demo-notice { margin: 14px 16px 0; padding: 12px; border-radius: 10px; background: #fff1db; color: #603b12; font-weight: 650; font-size: 13px; }
+.row input:disabled, .otp input:disabled { opacity: 1; background: #f4f2ef; color: #666; cursor: not-allowed; }
+.row input:disabled::placeholder { color: #746f69; }
+.cta { background: #a84613; }
+.training { position: sticky; top: 0; }
+.appbar { position: relative; top: auto; }
+.otp { gap: 6px; }
+.otp input { min-width: 0; max-width: 46px; flex: 1; }
