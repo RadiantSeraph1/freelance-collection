@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Enter verification code</title>
+<!--
+  Standalone OTP entry UI — presentation only.
+  There is no sending, storing, or verifying here. Wire your own OTP system to
+  the form: set the form's `action` to your endpoint (or handle `submit` in JS).
+  The assembled code is placed in the hidden <input name="otp">.
+-->
+<style>
+  *{box-sizing:border-box}
+  :root{--ink:#1f2a37;--muted:#64748b;--line:#e2e8f0;--brand:#2563eb}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:#eef1f5;color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;
+        width:100%;max-width:420px;margin:16px;text-align:center}
+  .glyph{width:54px;height:54px;margin:0 auto 14px;border-radius:14px;display:flex;align-items:center;
+         justify-content:center;background:#eff4ff;color:var(--brand)}
+  .glyph svg{width:28px;height:28px}
+  h1{margin:0 0 6px;font-size:24px;line-height:1.2}
+  p.lede{color:var(--muted);margin:0 auto 20px;max-width:34ch}
+  .row{display:flex;gap:10px;justify-content:center;margin:8px 0 22px}
+  .box{width:52px;height:62px;text-align:center;font-size:28px;font-weight:700;border:1px solid #cbd5e1;
+       border-radius:12px;background:#f8fafc;caret-color:var(--brand)}
+  .box:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+  button{width:100%;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:12px 20px;
+         font:inherit;font-weight:700;cursor:pointer}
+  button:hover{filter:brightness(1.05)}
+  .muted{color:var(--muted);font-size:14px;margin-top:14px}
+  .muted a{color:var(--brand)}
+  @media (max-width:420px){.box{width:44px;height:54px;font-size:24px}.row{gap:7px}}
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="glyph" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <h1>Enter verification code</h1>
+    <p class="lede">Enter the 6-digit code we sent you.</p>
+
+    <!-- Set action to your own verify endpoint, or intercept submit in JS below. -->
+    <form id="otpForm" method="post" action="#" autocomplete="off" novalidate>
+      <div class="row" id="boxes">
+        <input class="box" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1">
+        <input class="box" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+        <input class="box" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+        <input class="box" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+        <input class="box" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+        <input class="box" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+      </div>
+      <input type="hidden" id="otp" name="otp">
+      <button type="submit">Verify</button>
+    </form>
+    <p class="muted"><a href="#">Resend code</a></p>
+  </main>
+
+<script>
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.box'));
+  var hidden = document.getElementById('otp');
+  function sync() { hidden.value = boxes.map(function (b) { return b.value; }).join(''); }
+  boxes.forEach(function (box, i) {
+    box.addEventListener('input', function () {
+      box.value = box.value.replace(/\D/g, '').slice(0, 1);
+      if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+      sync();
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Backspace' && !box.value && i > 0) boxes[i - 1].focus();
+    });
+    box.addEventListener('paste', function (e) {
+      e.preventDefault();
+      var text = (e.clipboardData || window.clipboardData).getData('text') || '';
+      var digits = text.replace(/\D/g, '').slice(0, boxes.length).split('');
+      digits.forEach(function (d, j) { if (boxes[j]) boxes[j].value = d; });
+      sync();
+      boxes[Math.min(digits.length, boxes.length - 1)].focus();
+    });
+  });
+  if (boxes[0]) boxes[0].focus();
+
+  // --- Hook your own OTP system here ---
+  // The assembled code is in hidden.value (and submitted as the `otp` field).
+  // Either let the form POST to your endpoint (set action above), or handle it:
+  //
+  // document.getElementById('otpForm').addEventListener('submit', function (e) {
+  //   e.preventDefault();
+  //   yourOtpSystem.verify(hidden.value);   // your send/verify lives in your code
+  // });
+})();
+</script>
+</body>
+</html>
