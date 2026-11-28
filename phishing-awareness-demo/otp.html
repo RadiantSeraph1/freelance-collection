@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>NorthBay — Verify (Awareness Demo)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e2610f'/%3E%3Cpath d='M9 20l7-10 7 10z' fill='white'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="training">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <span>TRAINING SIMULATION — step 2, the fake OTP trap. <b>Nothing you type is collected or sent.</b></span>
+</div>
+
+<div class="appbar">
+  <a class="icon-btn" href="index.html" aria-label="Back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  </a>
+  <div class="title">Verification<small>Secure session</small></div>
+  <button class="icon-btn" aria-label="Secure">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  </button>
+</div>
+
+<div class="brandbar">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20 12 5l8 15z"/></svg></div>
+  <div class="name">North<span>Bay</span></div>
+  <div class="tag">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V5z"/></svg>
+    Protected
+  </div>
+</div>
+
+<div class="ribbon">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+  <span>NorthBay never asks for your PIN, password, or one-time code by email, text, or phone.</span>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <h1>Verify it's you</h1>
+    <p>Enter the 6-digit code sent to your phone ending •• 90 to finish.</p>
+  </div>
+
+  <!-- Inert: no action/method. Digit values are never read. -->
+  <form id="otpForm" autocomplete="off" novalidate>
+    <div class="otp" id="otp">
+      <input inputmode="numeric" maxlength="1" aria-label="digit 1" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 2" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 3" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 4" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 5" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 6" />
+    </div>
+    <div class="resend">Didn't get a code? Resend in <b id="timer">0:28</b></div>
+
+    <div class="advisory">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>
+      <span><b>This is the heart of the attack.</b> That code is a one-time password — meant for you to type into the official app, never to re-enter on a page like this. Hand it over and an attacker signs in as you.</span>
+    </div>
+
+    <button type="submit" class="cta">Verify &amp; finish</button>
+  </form>
+
+  <div class="foot">
+    <span class="lock">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Secured session
+    </span>
+    &nbsp;·&nbsp; Step 2 of 2. “NorthBay” is a fictional bank used for security training.
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="hd">
+      <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+      <h2>You just got phished</h2>
+    </div>
+    <p>That code was the last piece. With your details, password, PIN <b>and</b> a live one-time code, a real attacker can sign in and move money <b>while you're still on this page</b>.</p>
+
+    <div class="stash">
+      <b>What a real two-step page would have taken:</b> your name, account number, password, PIN, email, phone — and now your OTP. In this demo, <b>none of it was read, stored, or sent anywhere.</b>
+    </div>
+
+    <ul class="tips">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Never re-enter an OTP.</b> A one-time code goes in the official app only — never back into a page after a form.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Check the address.</b> The real bank uses its own domain, not a lookalike or throwaway <i>*.vercel.app</i> URL.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Secrets are off-limits.</b> Banks don't ask for your password, PIN, or full account number on an update form.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Pressure is a tell.</b> Countdown timers, “verify now,” and trust badges manufacture urgency.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Don't trust the link.</b> Arrived from an unexpected text or email? Go to the bank directly instead.</span></li>
+    </ul>
+
+    <button class="again" id="again">Restart the demo</button>
+  </div>
+</div>
+
+<script>
+  // Fully inert. Digit values are never read, stored, or transmitted.
+  (function () {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('#otp input'));
+    boxes.forEach(function (el, i) {
+      el.addEventListener('input', function () { if (el.value && i < boxes.length - 1) boxes[i + 1].focus(); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !el.value && i > 0) boxes[i - 1].focus(); });
+    });
+
+    var remaining = 28, timer = document.getElementById('timer');
+    var iv = setInterval(function () {
+      remaining--;
+      if (remaining < 0) { clearInterval(iv); timer.textContent = 'now'; return; }
+      timer.textContent = '0:' + (remaining < 10 ? '0' : '') + remaining;
+    }, 1000);
+
+    var overlay = document.getElementById('overlay');
+    document.getElementById('otpForm').addEventListener('submit', function (e) {
+      e.preventDefault(); overlay.classList.add('open'); overlay.scrollTop = 0;
+    });
+    document.getElementById('again').addEventListener('click', function () { window.location.href = 'index.html'; });
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.classList.remove('open'); });
+  })();
+</script>
+</body>
+</html>
