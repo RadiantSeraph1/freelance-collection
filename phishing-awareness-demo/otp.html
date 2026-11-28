@@ -4,208 +4,107 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Phishing Awareness Demo — Verification (Training Simulation)</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ed6b1f'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
-<style>
-  :root {
-    --orange: #ed6b1f;
-    --orange-dark: #c2540f;
-    --orange-soft: #fbeadd;
-    --ink: #2a2320;
-    --muted: #8a7f78;
-    --line: #efe6df;
-    --field: #fbf7f3;
-    --danger: #c0392b;
-    --warn-bg: #fff4e5;
-    --warn-border: #f0b26b;
-    --page-bg: #f6efe8;
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--page-bg); color: var(--ink);
-    -webkit-font-smoothing: antialiased;
-  }
-  .training-bar {
-    position: sticky; top: 0; z-index: 50;
-    background: repeating-linear-gradient(45deg,#3a2400,#3a2400 14px,#4a2e00 14px,#4a2e00 28px);
-    color: #ffd79a; text-align: center; font-size: 13px; font-weight: 700;
-    letter-spacing: .04em; padding: 9px 14px; border-bottom: 2px solid var(--orange);
-  }
-  .training-bar span { color: #fff; }
-
-  .appbar {
-    background: #fff; border-bottom: 1px solid var(--line);
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 16px; box-shadow: 0 1px 8px rgba(0,0,0,.03);
-  }
-  .appbar .mark { width: 32px; height: 32px; border-radius: 8px; background: var(--orange); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; }
-  .appbar .word { font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
-  .appbar .word span { color: var(--orange); }
-  .appbar .lock { margin-left: auto; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
-  .ribbon { background: #fff6ee; border-bottom: 1px solid var(--line); color: var(--orange-dark); font-size: 12px; text-align: center; padding: 7px 14px; font-weight: 600; }
-
-  .wrap { max-width: 440px; margin: 0 auto; padding: 18px 14px 60px; }
-  .card { background: #fff; border-radius: 22px; box-shadow: 0 12px 40px rgba(120,70,20,.08); padding: 28px 26px 26px; }
-
-  .brand { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 18px; }
-  .brand .logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(120,70,20,.14); display: grid; place-items: center; }
-  .brand .logo .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--orange); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 16px; }
-  .brand .name { font-size: 24px; font-weight: 800; color: var(--ink); }
-
-  .masthead { text-align: center; }
-  .masthead h1 { font-size: 24px; font-weight: 800; color: var(--ink); margin: 2px 0 6px; }
-  .masthead p { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.5; }
-  .masthead p b { color: var(--ink); }
-
-  .divider { height: 1px; background: var(--line); margin: 22px 0; }
-
-  .otp-inputs { display: flex; gap: 10px; justify-content: center; margin: 6px 0 10px; }
-  .otp-inputs input {
-    width: 48px; height: 58px; text-align: center; font-size: 24px; font-weight: 700; color: var(--ink);
-    border: 1px solid var(--line); background: var(--field); border-radius: 12px; outline: none;
-    transition: border-color .15s, box-shadow .15s;
-  }
-  .otp-inputs input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(237,107,31,.14); }
-
-  .resend { text-align: center; font-size: 14px; color: var(--muted); margin: 14px 0 4px; }
-  .resend b { color: var(--orange-dark); }
-
-  .flagline {
-    display: flex; align-items: flex-start; gap: 8px;
-    background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 12px;
-    padding: 12px 14px; margin: 18px 0 4px; font-size: 13px; line-height: 1.5; color: #6b4300;
-  }
-  .flagline .mark { font-size: 15px; line-height: 1.3; }
-
-  .submit {
-    width: 100%; border: none; border-radius: 999px;
-    background: linear-gradient(180deg,var(--orange),var(--orange-dark));
-    color: #fff; font-size: 18px; font-weight: 700; padding: 18px; cursor: pointer; margin-top: 20px;
-    box-shadow: 0 8px 20px rgba(237,107,31,.28);
-  }
-  .submit:active { transform: translateY(1px); }
-
-  .secured { text-align: center; font-size: 13px; color: var(--muted); margin-top: 22px; }
-  .footnote { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; line-height: 1.6; }
-  .footnote a { color: var(--orange-dark); }
-
-  .overlay { position: fixed; inset: 0; background: rgba(42,35,32,.72); display: none; align-items: flex-start; justify-content: center; padding: 24px 14px; overflow-y: auto; z-index: 100; }
-  .overlay.open { display: flex; }
-  .teardown { background: #fff; max-width: 480px; width: 100%; border-radius: 20px; padding: 26px 24px 30px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
-  .teardown .stop { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; color: var(--danger); margin-bottom: 6px; }
-  .teardown .stop .icon { width: 34px; height: 34px; border-radius: 50%; background: var(--danger); color: #fff; display: grid; place-items: center; font-size: 20px; }
-  .teardown p.lead { font-size: 15px; color: var(--ink); margin: 6px 0 18px; line-height: 1.5; }
-  .teardown p.lead b { color: var(--danger); }
-  .harvested { background: #fbf7f3; border: 1px dashed #e0cdbd; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
-  .harvested b { color: var(--ink); }
-  .redflags { margin: 0 0 18px; padding: 0; list-style: none; }
-  .redflags li { border: 1px solid var(--warn-border); background: var(--warn-bg); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.5; }
-  .redflags li b { color: #8a4b00; }
-  .teardown .again { width: 100%; border: none; border-radius: 999px; background: var(--orange); color: #fff; font-size: 16px; font-weight: 700; padding: 14px; cursor: pointer; }
-</style>
+<title>NorthBay — Verify (Awareness Demo)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e2610f'/%3E%3Cpath d='M9 20l7-10 7 10z' fill='white'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-<div class="training-bar">
-  ⚠ TRAINING SIMULATION — <span>step 2: the fake OTP trap.</span> No data is collected or sent.
+<div class="training">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <span>TRAINING SIMULATION — step 2, the fake OTP trap. <b>Nothing you type is collected or sent.</b></span>
 </div>
 
 <div class="appbar">
-  <div class="mark">N</div>
-  <div class="word">North<span>Bay</span></div>
-  <div class="lock">🔒 Secure session</div>
+  <a class="icon-btn" href="index.html" aria-label="Back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  </a>
+  <div class="title">Verification<small>Secure session</small></div>
+  <button class="icon-btn" aria-label="Secure">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  </button>
 </div>
-<div class="ribbon">For your protection, NorthBay will never ask for your PIN, password, or one-time code by email, text, or phone.</div>
 
-<div class="wrap">
-  <div class="card">
-    <div class="brand">
-      <div class="logo"><div class="dot">N</div></div>
-      <div class="name">NorthBay</div>
-    </div>
+<div class="brandbar">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20 12 5l8 15z"/></svg></div>
+  <div class="name">North<span>Bay</span></div>
+  <div class="tag">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V5z"/></svg>
+    Protected
+  </div>
+</div>
 
-    <div class="masthead">
-      <h1>Verify it's you</h1>
-      <p>We sent a 6-digit code to your phone ending <b>•• 90</b>.<br>Enter it below to finish your secure update.</p>
-    </div>
+<div class="ribbon">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+  <span>NorthBay never asks for your PIN, password, or one-time code by email, text, or phone.</span>
+</div>
 
-    <div class="divider"></div>
-
-    <!-- Inert: no action, no method. JS never reads these values. -->
-    <form id="otpForm" autocomplete="off" novalidate>
-      <div class="otp-inputs" id="otpBoxes">
-        <input inputmode="numeric" maxlength="1" aria-label="digit 1" />
-        <input inputmode="numeric" maxlength="1" aria-label="digit 2" />
-        <input inputmode="numeric" maxlength="1" aria-label="digit 3" />
-        <input inputmode="numeric" maxlength="1" aria-label="digit 4" />
-        <input inputmode="numeric" maxlength="1" aria-label="digit 5" />
-        <input inputmode="numeric" maxlength="1" aria-label="digit 6" />
-      </div>
-
-      <div class="resend">Didn't get it? Resend code in <b id="timer">0:28</b></div>
-
-      <div class="flagline">
-        <span class="mark">🚩</span>
-        <span><b>This is the whole point of the attack.</b> That code is a one-time
-        password. A real bank sends it for <i>you</i> to type into its official app —
-        never to re-enter on a web page. Hand it over and the attacker logs in as you,
-        right now.</span>
-      </div>
-
-      <button type="submit" class="submit">Verify &amp; Complete</button>
-    </form>
-
-    <div class="secured">🔒 secured · northbay mobile banking</div>
+<div class="page">
+  <div class="hero">
+    <h1>Verify it's you</h1>
+    <p>Enter the 6-digit code sent to your phone ending •• 90 to finish.</p>
   </div>
 
-  <div class="footnote">
-    Step 2 of 2 · Educational demo. “NorthBay” is a fictional bank.
-    <br><a href="index.html">← back to step 1</a>
+  <!-- Inert: no action/method. Digit values are never read. -->
+  <form id="otpForm" autocomplete="off" novalidate>
+    <div class="otp" id="otp">
+      <input inputmode="numeric" maxlength="1" aria-label="digit 1" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 2" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 3" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 4" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 5" />
+      <input inputmode="numeric" maxlength="1" aria-label="digit 6" />
+    </div>
+    <div class="resend">Didn't get a code? Resend in <b id="timer">0:28</b></div>
+
+    <div class="advisory">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>
+      <span><b>This is the heart of the attack.</b> That code is a one-time password — meant for you to type into the official app, never to re-enter on a page like this. Hand it over and an attacker signs in as you.</span>
+    </div>
+
+    <button type="submit" class="cta">Verify &amp; finish</button>
+  </form>
+
+  <div class="foot">
+    <span class="lock">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Secured session
+    </span>
+    &nbsp;·&nbsp; Step 2 of 2. “NorthBay” is a fictional bank used for security training.
   </div>
 </div>
 
 <div class="overlay" id="overlay">
-  <div class="teardown">
-    <div class="stop"><span class="icon">!</span> You just got phished.</div>
-    <p class="lead">
-      That was the last piece they needed. With your account details, password, PIN
-      <b>and</b> this live OTP, a real attacker can log into your bank and move money
-      <b>while you're still on this page</b> — the code you just typed is exactly what
-      they were waiting for.
-    </p>
+  <div class="sheet">
+    <div class="hd">
+      <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+      <h2>You just got phished</h2>
+    </div>
+    <p>That code was the last piece. With your details, password, PIN <b>and</b> a live one-time code, a real attacker can sign in and move money <b>while you're still on this page</b>.</p>
 
-    <div class="harvested">
-      <b>What a real two-step page like this would have stolen:</b> your name, full
-      account number, banking password, PIN, email, phone — and now your one-time
-      code. In this demo, <b>none of it was read, stored, or sent anywhere.</b>
+    <div class="stash">
+      <b>What a real two-step page would have taken:</b> your name, account number, password, PIN, email, phone — and now your OTP. In this demo, <b>none of it was read, stored, or sent anywhere.</b>
     </div>
 
-    <p class="lead" style="margin-bottom:12px;"><b>How to spot it next time:</b></p>
-    <ul class="redflags">
-      <li><b>Never re-enter an OTP.</b> A one-time code is for the official app only. No real site makes you type it back in after a form.</li>
-      <li><b>Wrong address.</b> The real bank lives on its own domain — not a random <i>something-xi.vercel.app</i> or lookalike URL. Check the address bar.</li>
-      <li><b>Asks for secrets.</b> Banks never ask for your password, PIN, or full account number on an “update” form. Ever.</li>
-      <li><b>Manufactured urgency.</b> Countdown timers, “verify now,” padlock emojis, and badges are pressure and fake trust cues.</li>
-      <li><b>Unsolicited link.</b> You arrived from a text/email you didn't expect. Go to the bank directly — type the address or use the official app.</li>
+    <ul class="tips">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Never re-enter an OTP.</b> A one-time code goes in the official app only — never back into a page after a form.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Check the address.</b> The real bank uses its own domain, not a lookalike or throwaway <i>*.vercel.app</i> URL.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Secrets are off-limits.</b> Banks don't ask for your password, PIN, or full account number on an update form.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Pressure is a tell.</b> Countdown timers, “verify now,” and trust badges manufacture urgency.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span><b>Don't trust the link.</b> Arrived from an unexpected text or email? Go to the bank directly instead.</span></li>
     </ul>
 
-    <button class="again" id="againBtn">Restart the demo</button>
+    <button class="again" id="again">Restart the demo</button>
   </div>
 </div>
 
 <script>
-  // Fully inert. Digit values are never read, kept, or transmitted.
+  // Fully inert. Digit values are never read, stored, or transmitted.
   (function () {
-    var boxes = Array.prototype.slice.call(document.querySelectorAll('#otpBoxes input'));
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('#otp input'));
     boxes.forEach(function (el, i) {
-      el.addEventListener('input', function () {
-        if (el.value && i < boxes.length - 1) boxes[i + 1].focus();
-      });
-      el.addEventListener('keydown', function (e) {
-        if (e.key === 'Backspace' && !el.value && i > 0) boxes[i - 1].focus();
-      });
+      el.addEventListener('input', function () { if (el.value && i < boxes.length - 1) boxes[i + 1].focus(); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !el.value && i > 0) boxes[i - 1].focus(); });
     });
 
     var remaining = 28, timer = document.getElementById('timer');
@@ -215,19 +114,12 @@
       timer.textContent = '0:' + (remaining < 10 ? '0' : '') + remaining;
     }, 1000);
 
-    var form = document.getElementById('otpForm');
     var overlay = document.getElementById('overlay');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      overlay.classList.add('open');
-      overlay.scrollTop = 0;
+    document.getElementById('otpForm').addEventListener('submit', function (e) {
+      e.preventDefault(); overlay.classList.add('open'); overlay.scrollTop = 0;
     });
-    document.getElementById('againBtn').addEventListener('click', function () {
-      window.location.href = 'index.html';
-    });
-    overlay.addEventListener('click', function (e) {
-      if (e.target === overlay) overlay.classList.remove('open');
-    });
+    document.getElementById('again').addEventListener('click', function () { window.location.href = 'index.html'; });
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.classList.remove('open'); });
   })();
 </script>
 </body>

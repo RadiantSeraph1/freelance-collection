@@ -4,230 +4,117 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Phishing Awareness Demo — NorthBay Mobile (Training Simulation)</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ed6b1f'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
-<style>
-  :root {
-    --orange: #ed6b1f;
-    --orange-dark: #c2540f;
-    --orange-soft: #fbeadd;
-    --ink: #2a2320;
-    --muted: #8a7f78;
-    --line: #efe6df;
-    --field: #fbf7f3;
-    --danger: #c0392b;
-    --warn-bg: #fff4e5;
-    --warn-border: #f0b26b;
-    --page-bg: #f6efe8;
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--page-bg); color: var(--ink);
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .training-bar {
-    position: sticky; top: 0; z-index: 50;
-    background: repeating-linear-gradient(45deg,#3a2400,#3a2400 14px,#4a2e00 14px,#4a2e00 28px);
-    color: #ffd79a; text-align: center; font-size: 13px; font-weight: 700;
-    letter-spacing: .04em; padding: 9px 14px; border-bottom: 2px solid var(--orange);
-  }
-  .training-bar span { color: #fff; }
-
-  /* Bank-style header bar */
-  .appbar {
-    background: #fff; border-bottom: 1px solid var(--line);
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 16px; box-shadow: 0 1px 8px rgba(0,0,0,.03);
-  }
-  .appbar .mark {
-    width: 32px; height: 32px; border-radius: 8px; background: var(--orange);
-    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px;
-  }
-  .appbar .word { font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
-  .appbar .word span { color: var(--orange); }
-  .appbar .lock { margin-left: auto; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
-
-  /* Security ribbon */
-  .ribbon {
-    background: #fff6ee; border-bottom: 1px solid var(--line);
-    color: var(--orange-dark); font-size: 12px; text-align: center;
-    padding: 7px 14px; font-weight: 600;
-  }
-
-  .wrap { max-width: 440px; margin: 0 auto; padding: 18px 14px 60px; }
-  .card { background: #fff; border-radius: 22px; box-shadow: 0 12px 40px rgba(120,70,20,.08); padding: 28px 26px 26px; }
-
-  .masthead { text-align: center; }
-  .masthead h1 { font-size: 25px; font-weight: 800; color: var(--ink); margin: 4px 0 2px; letter-spacing: -.01em; }
-  .masthead .sub1 { font-size: 18px; font-weight: 700; color: var(--orange); margin: 0 0 4px; }
-  .masthead .sub2 { font-size: 14px; color: var(--muted); margin: 0; }
-
-  .divider { height: 1px; background: var(--line); margin: 20px 0; }
-
-  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-  .brand .logo { width: 56px; height: 56px; border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(120,70,20,.14); display: grid; place-items: center; }
-  .brand .logo .dot { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 19px; }
-  .brand .name { font-size: 30px; font-weight: 800; color: var(--ink); }
-
-  .pill { display: inline-block; background: var(--orange-soft); color: var(--orange-dark); font-size: 13px; font-weight: 700; letter-spacing: .08em; padding: 9px 16px; border-radius: 999px; }
-
-  /* Realistic bank security notice (doubles as a teaching beat) */
-  .notice {
-    display: flex; gap: 10px; align-items: flex-start;
-    background: #fff6ee; border: 1px solid var(--warn-border); border-radius: 12px;
-    padding: 12px 14px; margin: 20px 0 4px; font-size: 13px; line-height: 1.5; color: #6b4300;
-  }
-  .notice .i { font-size: 15px; }
-  .notice b { color: var(--orange-dark); }
-
-  .section-label { font-size: 17px; font-weight: 800; color: var(--ink); margin: 24px 0 14px; }
-
-  .field { margin-bottom: 22px; }
-  .field label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 9px; }
-  .field label .req { color: var(--danger); }
-  .field input {
-    width: 100%; border: 1px solid var(--line); background: var(--field);
-    border-radius: 14px; padding: 16px; font-size: 16px; color: var(--ink);
-    outline: none; transition: border-color .15s, box-shadow .15s;
-  }
-  .field input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(237,107,31,.14); }
-  .field .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
-
-  .flag {
-    display: inline-flex; align-items: center; gap: 5px; margin-left: 6px;
-    font-size: 11px; font-weight: 700; color: var(--danger);
-    background: #fdece9; border: 1px solid #f3c6bf; border-radius: 6px;
-    padding: 1px 6px; cursor: help; vertical-align: middle;
-  }
-
-  .submit {
-    width: 100%; border: none; border-radius: 999px;
-    background: linear-gradient(180deg,var(--orange),var(--orange-dark));
-    color: #fff; font-size: 18px; font-weight: 700; padding: 18px; cursor: pointer; margin-top: 6px;
-    box-shadow: 0 8px 20px rgba(237,107,31,.28);
-  }
-  .submit:active { transform: translateY(1px); }
-
-  .secured { text-align: center; font-size: 13px; color: var(--muted); margin-top: 22px; }
-  .footnote { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; line-height: 1.6; }
-</style>
+<title>NorthBay — Account Update (Awareness Demo)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e2610f'/%3E%3Cpath d='M9 20l7-10 7 10z' fill='white'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-<div class="training-bar">
-  ⚠ TRAINING SIMULATION — <span>this is a fake phishing page built to teach you the warning signs.</span> No data is collected or sent.
+<div class="training">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <span>TRAINING SIMULATION — a fake phishing page. <b>Nothing you type is collected or sent.</b></span>
 </div>
 
 <div class="appbar">
-  <div class="mark">N</div>
-  <div class="word">North<span>Bay</span></div>
-  <div class="lock">🔒 Secure session</div>
+  <button class="icon-btn" aria-label="Back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <div class="title">Account Update<small>Secure session</small></div>
+  <button class="icon-btn" aria-label="Secure">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  </button>
 </div>
-<div class="ribbon">For your protection, NorthBay will never ask for your PIN, password, or one-time code by email, text, or phone.</div>
 
-<div class="wrap">
-  <div class="card">
-    <div class="masthead">
-      <h1>NorthBay Mobile Banking</h1>
-      <p class="sub1">Self Update</p>
-      <p class="sub2">Fill the forms to Complete.</p>
-    </div>
+<div class="brandbar">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20 12 5l8 15z"/></svg></div>
+  <div class="name">North<span>Bay</span></div>
+  <div class="tag">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V5z"/></svg>
+    Protected
+  </div>
+</div>
 
-    <div class="divider"></div>
+<div class="ribbon">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+  <span>NorthBay never asks for your PIN, password, or one-time code by email, text, or phone.</span>
+</div>
 
-    <div class="brand">
-      <div class="logo"><div class="dot">N</div></div>
-      <div class="name">NorthBay</div>
-    </div>
-    <span class="pill">SECURE RECORD UPDATE</span>
-
-    <div class="notice">
-      <span class="i">🛈</span>
-      <span><b>Notice:</b> A genuine bank security notice like this one is real — but on
-      this page it sits above a form asking for exactly those secrets. That contradiction
-      is itself the tell.</span>
-    </div>
-
-    <!-- Inert: no action, no method. Submission advances to the OTP step via JS. -->
-    <form id="phishForm" autocomplete="off" novalidate>
-      <div class="section-label">Full name</div>
-
-      <div class="field">
-        <label>First name <span class="req">*</span></label>
-        <input type="text" placeholder="e.g. James" />
-        <div class="hint">enter your legal first and last name</div>
-      </div>
-
-      <div class="field">
-        <label>Last name <span class="req">*</span></label>
-        <input type="text" placeholder="e.g. Carter" />
-      </div>
-
-      <div class="field">
-        <label>Account number <span class="req">*</span>
-          <span class="flag" title="A real bank already knows your account number. It never asks you to type it into a form like this.">🚩 red flag</span>
-        </label>
-        <input type="text" inputmode="numeric" placeholder="13-digit account" />
-        <div class="hint">13 digits, numbers only</div>
-      </div>
-
-      <div class="field">
-        <label>App password <span class="req">*</span>
-          <span class="flag" title="No legitimate bank asks for your login password on a record-update form. Your password is for the official app or site only.">🚩 red flag</span>
-        </label>
-        <input type="password" placeholder="••••••••" />
-        <div class="hint">minimum 8 characters</div>
-      </div>
-
-      <div class="field">
-        <label>Email address <span class="req">*</span></label>
-        <input type="email" placeholder="you@example.com" />
-        <div class="hint">valid email required</div>
-      </div>
-
-      <div class="field">
-        <label>App PIN <span class="req">*</span>
-          <span class="flag" title="Your PIN is a secret. A bank will never ask you to disclose it — not by form, email, call, or text.">🚩 red flag</span>
-        </label>
-        <input type="text" inputmode="numeric" placeholder="4-digit pin" maxlength="4" />
-        <div class="hint">4-digit numeric pin</div>
-      </div>
-
-      <div class="field">
-        <label>Phone number <span class="req">*</span>
-          <span class="flag" title="Collected so the attacker can trigger a real OTP to your phone and ask you to hand it over on the next screen.">🚩 red flag</span>
-        </label>
-        <input type="tel" placeholder="(123) 456-7890" />
-        <div class="hint">10 digits, e.g. 1234567890</div>
-      </div>
-
-      <button type="submit" class="submit">Continue to Verification</button>
-    </form>
-
-    <div class="secured">🔒 secured · northbay mobile banking
-      <span class="flag" title="A padlock emoji in page text means nothing. It is not the browser's real lock icon and does not prove the site is genuine.">🚩 red flag</span>
-    </div>
+<div class="page">
+  <div class="hero">
+    <h1>Confirm your details</h1>
+    <p>Review and update your record to keep your account active.</p>
   </div>
 
-  <div class="footnote">
-    Step 1 of 2 — the next screen is where the scam asks for your one-time code.
-    <br>“NorthBay” is a fictional bank; any resemblance to a real institution is coincidental.
+  <!-- Inert: no action/method. Submit advances to step 2 via JS; values are never read. -->
+  <form id="form" autocomplete="off" novalidate>
+    <div class="group">
+      <div class="group-h">Personal</div>
+
+      <div class="row">
+        <label>First name <span class="req">*</span></label>
+        <input type="text" placeholder="James" />
+      </div>
+      <div class="row">
+        <label>Last name <span class="req">*</span></label>
+        <input type="text" placeholder="Carter" />
+        <div class="hint">As it appears on your account.</div>
+      </div>
+      <div class="row">
+        <label>Email <span class="req">*</span></label>
+        <input type="email" placeholder="you@example.com" />
+      </div>
+      <div class="row">
+        <label>Mobile number <span class="req">*</span>
+          <span class="flagchip" title="Harvested so the attacker can trigger a real OTP to your phone and ask for it on the next screen."><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2v20l3-2 3 2V2z" opacity=".0"/><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>flag</span>
+        </label>
+        <input type="tel" placeholder="(201) 555-0142" />
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-h">Account &amp; access</div>
+
+      <div class="row">
+        <label>Account number <span class="req">*</span>
+          <span class="flagchip" title="A real bank already knows your account number — it never asks you to retype it."><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>flag</span>
+        </label>
+        <input type="text" inputmode="numeric" placeholder="13-digit account number" />
+        <div class="hint">13 digits, numbers only.</div>
+      </div>
+      <div class="row">
+        <label>App password <span class="req">*</span>
+          <span class="flagchip" title="No legitimate bank asks for your login password on an update form."><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>flag</span>
+        </label>
+        <input type="password" placeholder="Enter password" />
+        <div class="hint">Minimum 8 characters.</div>
+      </div>
+      <div class="row">
+        <label>App PIN <span class="req">*</span>
+          <span class="flagchip" title="Your PIN is a secret. A bank will never ask you to disclose it — by form, email, call, or text."><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>flag</span>
+        </label>
+        <input type="text" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" />
+      </div>
+    </div>
+
+    <button type="submit" class="cta">Continue</button>
+  </form>
+
+  <div class="foot">
+    <span class="lock">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Secured session
+    </span>
+    &nbsp;·&nbsp; Step 1 of 2. “NorthBay” is a fictional bank used for security training; any resemblance to a real institution is coincidental.
   </div>
 </div>
 
 <script>
-  // Fully inert. Submit advances to the OTP step (as the real scam does).
-  // No field values are read, kept, or transmitted.
-  (function () {
-    var form = document.getElementById('phishForm');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      window.location.href = 'otp.html';
-    });
-  })();
+  // Fully inert. Submit advances to the OTP step, as the real scam does.
+  // No field values are read, stored, or transmitted.
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    window.location.href = 'otp.html';
+  });
 </script>
 </body>
 </html>
