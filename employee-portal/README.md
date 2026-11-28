@@ -40,11 +40,25 @@ Then open:
 | `SECURE_COOKIE`  | Set to `1` when served over HTTPS so cookies get `Secure`.     |
 | `DEV_SHOW_OTP`   | Set to `1` to show the code on screen for local testing only.  |
 
-### Email delivery
+### Connecting your own OTP system
 
-Out of the box the one-time code is printed to the server console (and shown on
-screen if `DEV_SHOW_OTP=1`). Replace `deliverOtp()` in `server.mjs` with your
-real email or SMS provider for production.
+The verify step is an **App-Store-style segmented code entry** (six auto-advancing
+digit boxes). To plug in your own OTP system, replace the bodies of the two
+functions in the `OTP INTEGRATION SEAM` block in `server.mjs`:
+
+- `sendOtp(email)` — called when the employee reaches the verify step. Trigger
+  your system to send the code. Return any state you want handed back at verify
+  time (or `{}` if none).
+- `verifyOtp(state, code, email)` — called when the employee submits the code.
+  Ask your system whether it's valid and return `true`/`false`.
+
+Keep the contract: **the system that sends the code must be the one that verifies
+it**, and the entered code is never stored or logged. Both functions may be
+`async`. Nothing else needs to change.
+
+Out of the box (before you wire yours in) a built-in default generates the code,
+prints it to the server console, and shows it on screen if `DEV_SHOW_OTP=1`, so
+the flow is testable immediately.
 
 ## How the data is handled
 
