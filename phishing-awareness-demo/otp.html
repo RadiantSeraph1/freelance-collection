@@ -19,7 +19,7 @@
   <a class="icon-btn" href="index.html" aria-label="Back">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
   </a>
-  <div class="title">Verification<small>Secure session</small></div>
+  <div class="title">Verification Example<small>Training exercise</small></div>
   <button class="icon-btn" aria-label="Secure">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
   </button>
@@ -39,23 +39,23 @@
   <span>NorthBay never asks for your PIN, password, or one-time code by email, text, or phone.</span>
 </div>
 
-<div class="page">
+<div class="page"><p class="demo-notice">Illustrative fields only — disabled for your protection. Continue to review the security lesson.</p>
   <div class="hero">
     <h1>Verify it's you</h1>
-    <p>Enter the 6-digit code sent to your phone ending •• 90 to finish.</p>
+    <p>Example verification screen. No code has been sent.</p>
   </div>
 
   <!-- Inert: no action/method. Digit values are never read. -->
   <form id="otpForm" autocomplete="off" novalidate>
     <div class="otp" id="otp">
-      <input inputmode="numeric" maxlength="1" aria-label="digit 1" />
-      <input inputmode="numeric" maxlength="1" aria-label="digit 2" />
-      <input inputmode="numeric" maxlength="1" aria-label="digit 3" />
-      <input inputmode="numeric" maxlength="1" aria-label="digit 4" />
-      <input inputmode="numeric" maxlength="1" aria-label="digit 5" />
-      <input inputmode="numeric" maxlength="1" aria-label="digit 6" />
+      <input disabled  inputmode="numeric" maxlength="1" aria-label="digit 1" />
+      <input disabled  inputmode="numeric" maxlength="1" aria-label="digit 2" />
+      <input disabled  inputmode="numeric" maxlength="1" aria-label="digit 3" />
+      <input disabled  inputmode="numeric" maxlength="1" aria-label="digit 4" />
+      <input disabled  inputmode="numeric" maxlength="1" aria-label="digit 5" />
+      <input disabled  inputmode="numeric" maxlength="1" aria-label="digit 6" />
     </div>
-    <div class="resend">Didn't get a code? Resend in <b id="timer">0:28</b></div>
+    <div class="resend">Illustration only — no messages are sent.</div>
 
     <div class="advisory">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12l-1 7 1 11-6-4-6 4z"/></svg>
@@ -68,7 +68,7 @@
   <div class="foot">
     <span class="lock">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      Secured session
+      Training exercise
     </span>
     &nbsp;·&nbsp; Step 2 of 2. “NorthBay” is a fictional bank used for security training.
   </div>
@@ -78,7 +78,7 @@
   <div class="sheet">
     <div class="hd">
       <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
-      <h2>You just got phished</h2>
+      <h2>Recognize the phishing attempt</h2>
     </div>
     <p>That code was the last piece. With your details, password, PIN <b>and</b> a live one-time code, a real attacker can sign in and move money <b>while you're still on this page</b>.</p>
 
@@ -107,12 +107,7 @@
       el.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !el.value && i > 0) boxes[i - 1].focus(); });
     });
 
-    var remaining = 28, timer = document.getElementById('timer');
-    var iv = setInterval(function () {
-      remaining--;
-      if (remaining < 0) { clearInterval(iv); timer.textContent = 'now'; return; }
-      timer.textContent = '0:' + (remaining < 10 ? '0' : '') + remaining;
-    }, 1000);
+    
 
     var overlay = document.getElementById('overlay');
     document.getElementById('otpForm').addEventListener('submit', function (e) {
