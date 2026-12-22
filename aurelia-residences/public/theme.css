@@ -163,3 +163,30 @@ body.home main > .hero-xl:first-child { margin-top: -76px; }
 html.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.22,.61,.36,1), transform .8s cubic-bezier(.22,.61,.36,1); will-change: opacity, transform; }
 html.js .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { html.js .reveal { opacity: 1 !important; transform: none !important; transition: none !important; } }
+
+/* --- Polish pass: titles, simpler strips, compact filter --- */
+/* Reserve gold for hover/focus; property-title links sit in charcoal */
+.feature-body h3 a { color: var(--ink-strong); text-decoration: none; }
+.feature-body h3 a:hover, .feature-body h3 a:focus-visible { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* One strip above the header across the site (utility info lives in the footer) */
+.utility { display: none; }
+body.home main > .hero-xl:first-child { margin-top: 0; }
+
+/* Compact catalogue filter: one row on desktop, a drawer on mobile (no JS needed) */
+.filter-panel { margin-bottom: 1.1rem; }
+.filter-summary { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-weight: 600; background: #fff; border: 1px solid var(--line); border-radius: 2px; padding: .7rem 1.1rem; user-select: none; }
+.filter-summary svg { width: 18px; height: 18px; }
+.filter-summary .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.filter-panel > .filter-bar { display: none; padding: 1rem; margin-top: .6rem; grid-template-columns: none; }
+.filter-cb:checked ~ .filter-bar { display: block; }
+.filter-main { display: flex; flex-wrap: wrap; gap: .7rem; align-items: end; }
+.filter-main label { flex: 1 1 150px; display: flex; flex-direction: column; gap: .3rem; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.filter-main label.grow { flex: 2 1 220px; }
+.filter-main .btn { flex: 0 0 auto; align-self: end; }
+.more-filters { margin-top: .9rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+.more-filters > summary { cursor: pointer; font-size: .85rem; color: var(--link); font-weight: 600; width: max-content; }
+.filter-adv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; margin-top: .8rem; }
+.filter-adv label { display: flex; flex-direction: column; gap: .3rem; font-size: .78rem; font-weight: 600; color: var(--muted); }
+@media (min-width: 860px) { .filter-summary { display: none; } .filter-panel > .filter-bar { display: block !important; } }
+@media (max-width: 859px) { .filter-main { flex-direction: column; align-items: stretch; } .filter-main label, .filter-main .btn { flex: 1 1 auto; } }
