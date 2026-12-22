@@ -5,15 +5,22 @@
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-app-display: "Inter", system-ui, sans-serif;
-  --ink: #2b2e34; --ink-strong: #14161a; --muted: #667085;
-  --bg: #fff; --bg-alt: #f7f4ee; --line: #e8e3d9;
-  --brand: #96691f; --brand-dark: #7b5518; --brand-ink: #fff;
-  --accent: #96691f; --accent-ink: #8a5f18; --accent-contrast: #fff; --accent-on-dark: #e6c47e;
-  --brand-soft: #f4ebd8; --brand-soft-2: #e9dab8; --ring: rgba(150, 105, 31, .22);
-  --link: #8a5f18; --red: #b42318; --focus: #c99a43;
-  --radius-btn: 4px; --radius-mark: 4px; --display-weight: 500; --display-tracking: -.015em;
-  --side-bg: #15171b; --side-active: rgba(230, 196, 126, .16); --footer-bg: #101215; --utility-bg: #15171b; --app-bg: #f5f3ee;
+  --ink: #26302b; --ink-strong: #121a16; --muted: #5f6b64;
+  --bg: #fff; --bg-alt: #f3f1ea; --line: #e4e2d8;
+  --brand: #22564a; --brand-dark: #194137; --brand-ink: #fff;
+  --accent: #22564a; --accent-ink: #1e4b40; --accent-contrast: #fff; --accent-on-dark: #d6e3da;
+  --brand-soft: #e7efe9; --brand-soft-2: #cbddd1; --ring: rgba(34, 86, 74, .22);
+  --link: #1e4b40; --red: #b42318; --focus: #4e8a78;
+  --radius-btn: 4px; --radius-mark: 4px; --display-weight: 500; --display-tracking: -.02em;
+  --side-bg: #13211c; --side-active: rgba(214, 227, 218, .16); --footer-bg: #0e1814; --utility-bg: #13211c; --app-bg: #f3f1ea;
 }
+/* Assurance band — replaces the old vanity stat strip */
+.assurance { background: var(--bg-alt); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.assurance .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2.4rem; padding: 2.8rem 0; }
+.assurance h3 { font-family: var(--font-body); font-size: .95rem; font-weight: 700; letter-spacing: .01em; margin: 0 0 .4rem; color: var(--ink-strong); position: relative; padding-top: 1rem; }
+.assurance h3::before { content: ""; position: absolute; top: 0; left: 0; width: 2rem; height: 2px; background: var(--brand); }
+.assurance p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.55; max-width: 32ch; }
+
 .brand { font-family: var(--font-display); font-weight: 600; letter-spacing: .01em; }
 .brand-mark { font-family: var(--font-display); font-size: 1.3rem; background: var(--ink-strong); color: var(--accent-on-dark); }
 .hero h1 em, .section-head h2 em { font-style: italic; font-weight: 500; color: var(--accent-ink); }
