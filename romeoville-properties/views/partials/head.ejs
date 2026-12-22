@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="/kit.css">
   <link rel="stylesheet" href="/theme.css">
 </head>
-<body>
-<% if (site.demo) { %><div class="demo-banner">Demonstration prepared by Radiant InnovaTech. Listings and enquiries shown are sample data.<% if (site.temporary) { %> Changes you make here are temporary and may disappear.<% } %></div><% } %>
+<body class="<%= path === '/' ? 'home' : '' %>">
+<% if (site.demo) { %><div class="demo-banner">Demonstration prepared by Radiant InnovaTech. Listings and enquiries shown are sample data; photographs are placeholders.<% if (site.temporary) { %> Changes you make here are temporary and may disappear.<% } %></div><% } %>
 <div class="utility"><div class="container">
   <span class="hide-sm"><%- icon('map-pin') %> <%= site.address %></span>
   <span class="cluster"><a href="tel:<%= site.phone.replace(/[^\d+]/g, '') %>"><%- icon('phone') %> <%= site.phone %></a><a class="hide-sm" href="mailto:<%= site.email %>"><%- icon('mail') %> <%= site.email %></a></span>
