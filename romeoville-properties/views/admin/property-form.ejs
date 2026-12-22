@@ -25,28 +25,40 @@
       <legend>Photos</legend>
       <div class="photo-field">
         <label class="photo-label">Main photo
-          <% if (property.image_url) { %><span class="photo-note">A main photo is set — uploading a new one replaces it.</span><% } %>
+          <% if (property.image_url) { %><span class="photo-note">Shown on listing cards. Uploading a new one replaces it.</span><% } %>
         </label>
-        <% if (property.image_url) { %><img class="photo-preview main" src="<%= property.image_url %>" alt="Current main photo"><% } %>
+        <% if (property.image_url) { %>
+        <div class="photo-item main">
+          <img class="photo-preview main" src="<%= property.image_url %>" alt="Current main photo">
+          <label class="photo-remove"><input type="checkbox" name="remove_image" value="1"> Remove</label>
+        </div>
+        <% } %>
         <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp">
       </div>
 
       <div class="photo-field">
-        <label class="photo-label">More photos <span class="photo-note">Choose several at once — up to <%= 8 - galleryItems.length %> more.</span></label>
+        <label class="photo-label">More photos
+          <span class="photo-note">Tick <b>Remove</b> under any photo to delete it. Add up to <%= 8 - galleryItems.length %> more.</span>
+        </label>
         <% if (galleryItems.length) { %>
         <div class="photo-grid">
-          <% galleryItems.forEach((src) => { %><img class="photo-preview" src="<%= src %>" alt=""><% }) %>
+          <% galleryItems.forEach((src) => { %>
+          <div class="photo-item">
+            <img class="photo-preview" src="<%= src %>" alt="">
+            <label class="photo-remove"><input type="checkbox" name="remove_gallery" value="<%= src %>"> Remove</label>
+          </div>
+          <% }) %>
         </div>
         <% } %>
         <input type="file" name="gallery_files" accept="image/jpeg,image/png,image/webp" multiple>
       </div>
 
-      <p class="photo-hint">JPG, PNG or WebP · up to 6 MB each. Uploaded photos are stored securely; the first one shown above is used on listing cards.</p>
+      <p class="photo-hint">JPG, PNG or WebP · up to 6 MB each. Photos are stored securely.</p>
 
       <details class="photo-links">
         <summary>Or paste image links instead</summary>
-        <label>Main photo link (https://…) <input name="image_url" maxlength="500" value="<%= v(property.image_url) %>"></label>
-        <label>More photos, one link per line (up to 8) <textarea name="gallery" rows="3" maxlength="2000"><%= v(property.gallery) %></textarea></label>
+        <label>Main photo link (https://…) <input name="image_url" maxlength="500" placeholder="https://…"></label>
+        <label>Add more photos by link, one per line <textarea name="add_links" rows="3" maxlength="2000" placeholder="https://…"></textarea></label>
       </details>
     </fieldset>
     <label>Description <textarea name="description" rows="6" maxlength="4000"><%= v(property.description) %></textarea></label>

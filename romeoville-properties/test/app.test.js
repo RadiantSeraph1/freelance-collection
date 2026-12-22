@@ -208,12 +208,21 @@ test('staff can save extra gallery photos, and bad links are refused', async () 
   const { cookie, csrf } = await login();
   const h = { cookie };
   const base_ = { _csrf: csrf, title: 'Gallery test', location: 'Osu', price: '1000', _headers: h };
-  const bad = await fetch(`${base}/admin/properties`, form({ ...base_, gallery: 'https://ok.example/a.jpg\njavascript:alert(1)' }));
+  const bad = await fetch(`${base}/admin/properties`, form({ ...base_, add_links: 'https://ok.example/a.jpg\njavascript:alert(1)' }));
   assert.equal(bad.status, 400);
-  const ok = await fetch(`${base}/admin/properties`, form({ ...base_, image_url: '/img/villa-dusk-lg.jpg', gallery: 'https://ok.example/a.jpg\n/img/apt-bright-lg.jpg' }));
+  const ok = await fetch(`${base}/admin/properties`, form({ ...base_, image_url: '/img/villa-dusk-lg.jpg', add_links: 'https://ok.example/a.jpg\n/img/apt-bright-lg.jpg' }));
   assert.equal(ok.status, 302);
   const row = db.prepare("SELECT * FROM properties WHERE title = 'Gallery test'").get();
   assert.equal(row.gallery.split('\n').length, 2);
+
+  // Remove one gallery photo via its per-photo checkbox, and the main photo.
+  const edit = await fetch(`${base}/admin/properties/${row.id}`, form({
+    ...base_, remove_gallery: 'https://ok.example/a.jpg', remove_image: '1',
+  }));
+  assert.equal(edit.status, 302);
+  const after = db.prepare('SELECT * FROM properties WHERE id = ?').get(row.id);
+  assert.equal(after.gallery, '/img/apt-bright-lg.jpg');
+  assert.equal(after.image_url, '');
 });
 
 test('persistence: changes are saved to Blob storage and restored by a new instance', async () => {
