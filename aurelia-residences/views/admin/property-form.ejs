@@ -1,0 +1,75 @@
+<%- include('../partials/app-head', { active: 'properties' }) %>
+  <h1><%= title %></h1>
+  <% if (errors.length) { %><ul class="errors"><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul><% } %>
+  <% const sel = (a, b) => a === b ? 'selected' : ''; const v = (x) => x ?? ''; %>
+  <form method="post" action="/admin/properties<%= property.id ? '/' + property.id : '' %>" class="stack form-card wide" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Title <input name="title" required maxlength="120" value="<%= v(property.title) %>"></label>
+    <div class="row">
+      <label>Type <select name="type"><% TYPES.forEach((t) => { %><option value="<%= t %>" <%= sel(property.type, t) %>><%= label(t) %></option><% }) %></select></label>
+      <label>Listing <select name="listing"><% LISTINGS.forEach((t) => { %><option value="<%= t %>" <%= sel(property.listing, t) %>><%= label(t) %></option><% }) %></select></label>
+      <label>Status <select name="status"><% PROPERTY_STATUSES.forEach((t) => { %><option value="<%= t %>" <%= sel(property.status, t) %>><%= label(t) %></option><% }) %></select></label>
+    </div>
+    <div class="row">
+      <label>Location <input name="location" required maxlength="80" value="<%= v(property.location) %>"></label>
+      <label>Price (per month if renting) <input name="price" type="number" min="0" required value="<%= v(property.price) %>"></label>
+      <label>Currency <select name="currency"><% CURRENCIES.forEach((t) => { %><option value="<%= t %>" <%= sel(property.currency, t) %>><%= t %></option><% }) %></select></label>
+    </div>
+    <div class="row">
+      <label>Bedrooms <input name="bedrooms" type="number" min="0" value="<%= v(property.bedrooms) %>"></label>
+      <label>Bathrooms <input name="bathrooms" type="number" min="0" value="<%= v(property.bathrooms) %>"></label>
+      <label>Size (m²) <input name="size_sqm" type="number" min="0" value="<%= v(property.size_sqm) %>"></label>
+    </div>
+    <% const galleryItems = v(property.gallery) ? property.gallery.split('\n').filter(Boolean) : []; %>
+    <fieldset class="photos">
+      <legend>Photos</legend>
+      <div class="photo-field">
+        <label class="photo-label">Main photo
+          <% if (property.image_url) { %><span class="photo-note">Shown on listing cards. Uploading a new one replaces it.</span><% } %>
+        </label>
+        <% if (property.image_url) { %>
+        <div class="photo-item main">
+          <img class="photo-preview main" src="<%= property.image_url %>" alt="Current main photo">
+          <label class="photo-remove"><input type="checkbox" name="remove_image" value="1"> Remove</label>
+        </div>
+        <% } %>
+        <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp">
+      </div>
+
+      <div class="photo-field">
+        <label class="photo-label">More photos
+          <span class="photo-note">Tick <b>Remove</b> under any photo to delete it. Add up to <%= 8 - galleryItems.length %> more.</span>
+        </label>
+        <% if (galleryItems.length) { %>
+        <div class="photo-grid">
+          <% galleryItems.forEach((src) => { %>
+          <div class="photo-item">
+            <img class="photo-preview" src="<%= src %>" alt="">
+            <label class="photo-remove"><input type="checkbox" name="remove_gallery" value="<%= src %>"> Remove</label>
+          </div>
+          <% }) %>
+        </div>
+        <% } %>
+        <input type="file" name="gallery_files" accept="image/jpeg,image/png,image/webp" multiple>
+      </div>
+
+      <p class="photo-hint">JPG, PNG or WebP · up to 6 MB each. Photos are stored securely.</p>
+
+      <details class="photo-links">
+        <summary>Or paste image links instead</summary>
+        <label>Main photo link (https://…) <input name="image_url" maxlength="500" placeholder="https://…"></label>
+        <label>Add more photos by link, one per line <textarea name="add_links" rows="3" maxlength="2000" placeholder="https://…"></textarea></label>
+      </details>
+    </fieldset>
+    <label>Description <textarea name="description" rows="6" maxlength="4000"><%= v(property.description) %></textarea></label>
+    <label class="check"><input type="checkbox" name="featured" value="1" <%= property.featured ? 'checked' : '' %>> Feature on the home page</label>
+    <div class="actions"><button class="btn">Save listing</button> <a href="/admin/properties">Cancel</a></div>
+  </form>
+  <% if (property.id) { %>
+  <form method="post" action="/admin/properties/<%= property.id %>/delete" class="danger">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="check"><input type="checkbox" required> I want to permanently delete <%= property.ref %>. Its enquiries are kept.</label>
+    <button class="btn red">Delete listing</button>
+  </form>
+  <% } %>
+<%- include('../partials/app-foot') %>

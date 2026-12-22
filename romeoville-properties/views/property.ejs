@@ -3,9 +3,12 @@
 <section class="section tight">
   <div class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/properties?listing=<%= property.listing %>"><%= property.listing === 'rent' ? 'To rent' : 'For sale' %></a> / <a href="/properties?location=<%= encodeURIComponent(property.location) %>"><%= property.location %></a></nav>
-    <div class="gallery" data-gallery>
-      <div class="main"><img data-gallery-main src="<%= pics[0] %>" alt="<%= property.title %>"></div>
-      <% pics.slice(1, 4).forEach((u, i) => { %><button type="button" class="thumb" data-gallery-thumb data-full="<%= u %>" data-alt="<%= property.title %>, photo <%= i + 2 %>" aria-label="Show photo <%= i + 2 %>"><img src="<%= thumb(u) %>" alt="" loading="lazy"></button><% }) %>
+    <div class="gallery" data-gallery data-photos='<%= JSON.stringify(pics) %>'>
+      <div class="main">
+        <img data-gallery-main src="<%= pics[0] %>" alt="<%= property.title %>">
+        <% if (pics.length > 1) { %><button type="button" class="gallery-count" data-gallery-more aria-label="View all <%= pics.length %> photos"><%- icon('camera') %> <%= pics.length %> photos</button><% } %>
+      </div>
+      <% pics.slice(1, 4).forEach((u, i) => { %><button type="button" class="thumb" data-gallery-thumb data-full="<%= u %>" data-alt="<%= property.title %>, photo <%= i + 2 %>" aria-label="Show photo <%= i + 2 %>"><img src="<%= thumb(u) %>" alt="" loading="lazy"><% if (i === 2 && pics.length > 4) { %><span class="thumb-more">+<%= pics.length - 4 %></span><% } %></button><% }) %>
     </div>
     <div class="detail-layout">
       <div>

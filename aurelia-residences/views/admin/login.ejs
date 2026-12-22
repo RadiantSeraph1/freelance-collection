@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Staff sign in | <%= site.name %></title>
+  <link rel="stylesheet" href="/kit.css">
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<div class="login-split">
+  <div class="login-photo"><img src="/img/villa-dusk-lg.jpg" alt=""><div><span class="brand"><span class="brand-mark">R</span> <%= site.name %></span><h2>Every enquiry, followed up.</h2></div></div>
+  <div class="login-form">
+    <form method="post" action="/admin/login" class="stack">
+      <h1>Staff sign in</h1>
+      <p class="muted">Sign in to manage listings and enquiries.</p>
+      <% if (error) { %><ul class="errors"><li><%= error %></li></ul><% } %>
+      <label>Username <input name="username" required autocomplete="username"></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn block">Sign in</button>
+      <p class="small"><a href="/">← Back to the website</a></p>
+    </form>
+  </div>
+</div>
+</body>
+</html>
