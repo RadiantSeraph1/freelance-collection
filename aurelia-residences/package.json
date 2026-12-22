@@ -1,0 +1,20 @@
+{
+  "name": "aurelia-residences-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demo property catalogue and enquiry-tracking platform prepared by Radiant InnovaTech",
+  "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "multer": "^2.5.0"
+  }
+}

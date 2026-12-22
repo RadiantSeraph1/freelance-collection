@@ -1,0 +1,123 @@
+// Small progressive enhancements. Every page still works without this file.
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Floating home header turns solid once the hero is scrolled past.
+  var siteHeader = document.querySelector('.site-header');
+  if (document.body.classList.contains('home') && siteHeader) {
+    var onScroll = function () { siteHeader.classList.toggle('scrolled', window.scrollY > 80); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // Scroll reveals + restrained hero parallax (skipped for reduced-motion).
+  if (!reduce) {
+    document.documentElement.classList.add('js');
+    var reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && reveals.length) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      reveals.forEach(function (el) { io.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add('in'); });
+    }
+    var cover = document.querySelector('[data-parallax] > img.cover');
+    if (cover) {
+      window.addEventListener('scroll', function () {
+        var y = window.scrollY;
+        if (y < window.innerHeight) cover.style.transform = 'translate3d(0,' + (y * 0.18) + 'px,0) scale(1.06)';
+      }, { passive: true });
+    }
+  }
+
+  // Mobile navigation
+  var header = document.querySelector('.site-header');
+  var toggle = document.querySelector('[data-nav-toggle]');
+  if (header && toggle) {
+    toggle.addEventListener('click', function () {
+      var open = header.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+  }
+
+  // Photo gallery: thumbnails swap the main photo
+  document.querySelectorAll('[data-gallery]').forEach(function (gallery) {
+    var main = gallery.querySelector('[data-gallery-main]');
+    gallery.querySelectorAll('[data-gallery-thumb]').forEach(function (thumb) {
+      thumb.addEventListener('click', function () {
+        main.src = thumb.getAttribute('data-full');
+        main.alt = thumb.getAttribute('data-alt') || '';
+        gallery.querySelectorAll('[data-gallery-thumb]').forEach(function (t) { t.removeAttribute('aria-current'); });
+        thumb.setAttribute('aria-current', 'true');
+      });
+    });
+
+    // Lightbox: browse every photo full-size (not just the four shown)
+    var photos = [];
+    try { photos = JSON.parse(gallery.getAttribute('data-photos') || '[]'); } catch (e) {}
+    if (photos.length < 1) return;
+    var box = document.createElement('div');
+    box.className = 'lightbox';
+    box.setAttribute('hidden', '');
+    box.innerHTML = '<div class="lightbox-inner">'
+      + '<button type="button" class="lb-close" aria-label="Close">\u00d7</button>'
+      + '<button type="button" class="lb-prev" aria-label="Previous photo">\u2039</button>'
+      + '<img class="lb-img" alt="">'
+      + '<button type="button" class="lb-next" aria-label="Next photo">\u203a</button>'
+      + '<div class="lb-count"></div></div>';
+    document.body.appendChild(box);
+    var img = box.querySelector('.lb-img');
+    var count = box.querySelector('.lb-count');
+    var i = 0;
+    function show(n) { i = (n + photos.length) % photos.length; img.src = photos[i]; count.textContent = (i + 1) + ' / ' + photos.length; }
+    function open(n) { show(n); box.removeAttribute('hidden'); document.body.style.overflow = 'hidden'; }
+    function close() { box.setAttribute('hidden', ''); document.body.style.overflow = ''; }
+    main.style.cursor = 'zoom-in';
+    main.addEventListener('click', function () { open(0); });
+    var more = gallery.querySelector('[data-gallery-more]');
+    if (more) more.addEventListener('click', function (e) { e.stopPropagation(); open(0); });
+    box.querySelector('.lb-close').addEventListener('click', close);
+    box.querySelector('.lb-prev').addEventListener('click', function () { show(i - 1); });
+    box.querySelector('.lb-next').addEventListener('click', function () { show(i + 1); });
+    box.addEventListener('click', function (e) { if (e.target === box || e.target.className === 'lightbox-inner') close(); });
+    document.addEventListener('keydown', function (e) {
+      if (box.hasAttribute('hidden')) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft') show(i - 1);
+      else if (e.key === 'ArrowRight') show(i + 1);
+    });
+  });
+
+  // Payment-plan / mortgage calculator
+  document.querySelectorAll('[data-calc]').forEach(function (calc) {
+    var price = Number(calc.getAttribute('data-price')) || 0;
+    var symbol = calc.getAttribute('data-symbol') || '';
+    var f = function (name) { return calc.querySelector('[name=' + name + ']'); };
+    var out = calc.querySelector('[data-calc-out]');
+    var note = calc.querySelector('[data-calc-note]');
+    function run() {
+      var deposit = Math.min(Math.max(Number(f('deposit').value) || 0, 0), 90) / 100;
+      var years = Math.max(Number(f('years').value) || 1, 1);
+      var rate = Math.max(Number(f('rate').value) || 0, 0) / 100 / 12;
+      var loan = price * (1 - deposit);
+      var n = years * 12;
+      var monthly = rate === 0 ? loan / n : (loan * rate) / (1 - Math.pow(1 + rate, -n));
+      out.textContent = symbol + Math.round(monthly).toLocaleString('en-US') + ' / month';
+      note.textContent = 'Deposit ' + symbol + Math.round(price * deposit).toLocaleString('en-US') + ' · financed ' + symbol + Math.round(loan).toLocaleString('en-US') + ' over ' + years + ' years';
+    }
+    calc.addEventListener('input', run);
+    run();
+  });
+
+  // Copy-to-clipboard buttons
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      var original = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = original; }, 1500);
+    });
+  });
+})();
