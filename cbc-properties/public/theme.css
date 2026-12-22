@@ -4,17 +4,26 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-app-display: "Manrope", system-ui, sans-serif;
-  --ink: #26302b; --ink-strong: #14201a; --muted: #5f6d65;
-  --bg: #fff; --bg-alt: #f4f1ea; --line: #e4e0d5;
-  --brand: #1f5a3f; --brand-dark: #174632; --brand-ink: #fff;
-  --accent: #c2622d; --accent-ink: #a04e20; --accent-contrast: #fff; --accent-on-dark: #f0b88c;
-  --brand-soft: #e3efe8; --brand-soft-2: #bcd7c6; --ring: rgba(31, 90, 63, .2);
-  --link: #1f5a3f; --red: #b42318; --focus: #4b9a74;
+  --ink: #2b2420; --ink-strong: #1a130e; --muted: #6b5f56;
+  --bg: #fff; --bg-alt: #f6f0e8; --line: #e8ddcf;
+  --brand: #a6471f; --brand-dark: #7f3416; --brand-ink: #fff;
+  --accent: #c9752e; --accent-ink: #a65a1e; --accent-contrast: #fff; --accent-on-dark: #f2c491;
+  --brand-soft: #f5e5d8; --brand-soft-2: #e6c6a9; --ring: rgba(166, 71, 31, .22);
+  --link: #a6471f; --red: #b42318; --focus: #c9752e;
   --radius-btn: 999px; --radius-mark: 10px; --display-weight: 600; --display-tracking: -.02em;
-  --side-bg: #13211a; --side-active: rgba(240, 184, 140, .18); --footer-bg: #0f1b15; --utility-bg: #13211a; --app-bg: #f3f2ed;
+  --side-bg: #241910; --side-active: rgba(242, 196, 145, .18); --footer-bg: #1d130b; --utility-bg: #241910; --app-bg: #f5efe7;
 }
 .brand-mark { background: var(--brand); color: #fff; font-family: var(--font-display); font-weight: 700; }
 .hero h1 em { font-style: normal; color: var(--accent-on-dark); }
+
+/* Assurance band (replaces the vanity stat strip) */
+.assurance { background: var(--ink-strong); color: #fff; }
+.assurance .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; padding: 3rem 0; }
+.assurance > .container > div { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .9rem; row-gap: .35rem; align-items: center; }
+.assurance svg { grid-row: 1 / span 2; width: 30px; height: 30px; color: var(--accent-on-dark); stroke-width: 1.6; }
+.assurance b { font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.assurance span { grid-column: 2; color: #d8cbba; font-size: .9rem; line-height: 1.5; }
+@media (max-width: 700px) { .assurance .container { gap: 1.4rem; } }
 .page .stat b { font-family: var(--font-app-display); }
 .legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 0 0 .8rem; }
 .legend span { display: inline-flex; align-items: center; gap: .45rem; }
