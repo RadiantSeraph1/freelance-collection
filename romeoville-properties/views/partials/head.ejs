@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %><% if (title !== site.name) { %> | <%= site.name %><% } %></title>
   <meta name="description" content="Houses, apartments, land and commercial space in Accra, Ghana.">
+  <% if (site.demo) { %><meta name="robots" content="noindex"><% } %>
   <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/kit.css">
   <link rel="stylesheet" href="/theme.css">
