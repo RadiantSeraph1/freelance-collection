@@ -1,7 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { createApp } = require('../server');
 
+const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rv-uploads-'));
 let server, base, db;
 const form = (data) => ({
   method: 'POST', redirect: 'manual',
@@ -10,7 +14,7 @@ const form = (data) => ({
 });
 
 test.before(async () => {
-  const app = createApp({ dbPath: ':memory:', env: { ADMIN_PASSWORD: 'test-pass', SESSION_SECRET: 's3cret' } });
+  const app = createApp({ dbPath: ':memory:', env: { ADMIN_PASSWORD: 'test-pass', SESSION_SECRET: 's3cret', UPLOAD_DIR: uploadDir } });
   db = app.locals.db;
   await new Promise((resolve) => { server = app.listen(0, resolve); });
   base = `http://127.0.0.1:${server.address().port}`;
@@ -30,7 +34,7 @@ test('health check and home page respond', async () => {
   assert.deepEqual((await (await fetch(`${base}/healthz`)).json()).status, 'ok');
   const home = await fetch(`${base}/`);
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /Properties we are proud to show/);
+  assert.match(await home.text(), /On the market now/);
 });
 
 test('catalogue filters narrow the results', async () => {
@@ -111,6 +115,38 @@ test('staff can add, edit and delete a listing', async () => {
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM properties WHERE id = ?').get(row.id).n, 0);
 });
 
+test('staff can upload listing photos', async () => {
+  const { cookie, csrf } = await login();
+  // a tiny valid PNG
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const fd = new FormData();
+  fd.set('_csrf', csrf);
+  fd.set('title', 'Photo upload home');
+  fd.set('type', 'house'); fd.set('listing', 'sale'); fd.set('status', 'available');
+  fd.set('location', 'Cantonments'); fd.set('price', '750000'); fd.set('currency', 'USD');
+  fd.set('image_file', new Blob([png], { type: 'image/png' }), 'main.png');
+  fd.append('gallery_files', new Blob([png], { type: 'image/png' }), 'g1.png');
+  fd.append('gallery_files', new Blob([png], { type: 'image/png' }), 'g2.png');
+  const res = await fetch(`${base}/admin/properties`, { method: 'POST', redirect: 'manual', headers: { cookie }, body: fd });
+  assert.equal(res.status, 302);
+  const row = db.prepare("SELECT * FROM properties WHERE title = 'Photo upload home'").get();
+  assert.match(row.image_url, /^\/uploads\/.+\.png$/);
+  assert.equal(row.gallery.split('\n').length, 2);
+  // the files were actually written
+  for (const url of [row.image_url, ...row.gallery.split('\n')]) {
+    assert.ok(fs.existsSync(path.join(uploadDir, path.basename(url))), `missing ${url}`);
+  }
+  // a non-image is rejected by the filter (no file stored, listing still created)
+  const fd2 = new FormData();
+  fd2.set('_csrf', csrf);
+  fd2.set('title', 'No image here'); fd2.set('type', 'house'); fd2.set('listing', 'sale');
+  fd2.set('status', 'available'); fd2.set('location', 'Osu'); fd2.set('price', '10'); fd2.set('currency', 'USD');
+  fd2.set('image_file', new Blob([Buffer.from('not an image')], { type: 'text/plain' }), 'note.txt');
+  const res2 = await fetch(`${base}/admin/properties`, { method: 'POST', redirect: 'manual', headers: { cookie }, body: fd2 });
+  assert.equal(res2.status, 302);
+  assert.equal(db.prepare("SELECT image_url FROM properties WHERE title = 'No image here'").get().image_url, '');
+});
+
 test('staff can log an enquiry and track follow-up', async () => {
   const { cookie, csrf } = await login();
   const h = { cookie };
@@ -146,7 +182,8 @@ test('every bundled photo a listing points at exists, and pages use no inline st
   const path = require('node:path');
   const rows = db.prepare('SELECT image_url, gallery FROM properties').all();
   for (const r of rows) {
-    for (const u of [r.image_url, ...r.gallery.split('\n')].filter(Boolean)) {
+    // Only the bundled seed photos live under public/img; uploaded photos (/uploads/..) are covered elsewhere.
+    for (const u of [r.image_url, ...r.gallery.split('\n')].filter(Boolean).filter((u) => u.startsWith('/img/'))) {
       assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', u)), `missing ${u}`);
       assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', u.replace('-lg.jpg', '-md.jpg'))), `missing small copy of ${u}`);
     }

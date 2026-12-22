@@ -8,6 +8,8 @@ const {
 const { seed } = require('./src/seed');
 const { sessionMiddleware } = require('./src/session');
 const { icon, initials } = require('./src/ui');
+const multer = require('multer');
+const { storeUploads, ALLOWED, MAX_BYTES, MAX_GALLERY, LOCAL_DIR } = require('./src/uploads');
 
 const LABELS = {
   house: 'House', apartment: 'Apartment', townhouse: 'Townhouse', land: 'Land', commercial: 'Commercial',
@@ -62,6 +64,8 @@ function createApp(options = {}) {
     next();
   });
   app.use(express.static(path.join(__dirname, 'public'), { maxAge: production ? '7d' : 0 }));
+  // Locally uploaded listing photos (in production these live in Vercel Blob instead).
+  app.use('/uploads', express.static(LOCAL_DIR, { maxAge: production ? '7d' : 0, fallthrough: true }));
   app.use(express.urlencoded({ extended: false, limit: '50kb' }));
   app.use(sessionMiddleware(env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'), production));
 
@@ -199,6 +203,24 @@ function createApp(options = {}) {
   });
 
   const admin = express.Router();
+
+  // Parse photo uploads on multipart forms. Runs before the CSRF check so the
+  // token field is available in req.body; on normal forms it is a no-op.
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_BYTES, files: MAX_GALLERY + 1 },
+    fileFilter: (req, file, cb) => cb(null, Boolean(ALLOWED[file.mimetype])),
+  }).fields([{ name: 'image_file', maxCount: 1 }, { name: 'gallery_files', maxCount: MAX_GALLERY }]);
+  admin.use((req, res, next) => {
+    if (req.is('multipart/form-data')) {
+      return upload(req, res, (err) => {
+        if (err) { req.uploadError = err.code === 'LIMIT_FILE_SIZE' ? 'Each photo must be 6 MB or smaller.' : 'Could not read the uploaded photos.'; }
+        next();
+      });
+    }
+    next();
+  });
+
   admin.use((req, res, next) => {
     if (!req.session) return res.redirect('/admin/login');
     if (req.method === 'POST' && req.body._csrf !== req.session.csrf) {
@@ -257,21 +279,39 @@ function createApp(options = {}) {
     if (p.title.length < 3) errors.push('Give the listing a title.');
     if (!p.location) errors.push('Enter the location.');
     if (p.price === null) errors.push('Enter the price as a whole number.');
-    const okLink = (u) => /^https:\/\/\S+$/.test(u) || /^\/img\/[\w.-]+$/.test(u);
-    if (p.image_url && !okLink(p.image_url)) errors.push('The photo link must start with https://');
+    const okLink = (u) => /^https:\/\/\S+$/.test(u) || /^\/(img|uploads)\/[\w.-]+$/.test(u);
+    if (p.image_url && !okLink(p.image_url)) errors.push('The main photo link must start with https://');
     if (p.gallery && !p.gallery.split('\n').every(okLink)) errors.push('Every extra photo link must start with https:// (one per line).');
     return { p, errors };
   }
 
+  // Merges uploaded photos (from req.files) into the listing: the main photo
+  // replaces image_url if one was uploaded; gallery uploads are appended.
+  async function applyUploads(req, p) {
+    const files = req.files || {};
+    const mainUrls = await storeUploads(files.image_file, { env });
+    if (mainUrls[0]) p.image_url = mainUrls[0];
+    const galleryUrls = await storeUploads(files.gallery_files, { env });
+    if (galleryUrls.length) {
+      const existing = p.gallery ? p.gallery.split('\n') : [];
+      p.gallery = [...existing, ...galleryUrls].slice(0, MAX_GALLERY).join('\n');
+    }
+    return p;
+  }
+
   admin.get('/properties/new', (req, res) => propertyForm(res, { type: 'house', listing: 'sale', currency: 'USD', status: 'available' }));
 
-  admin.post('/properties', (req, res) => {
-    const { p, errors } = readProperty(req.body);
-    if (errors.length) return propertyForm(res, p, errors, 400);
-    db.prepare(`INSERT INTO properties (ref, title, description, type, listing, location, price, currency, bedrooms, bathrooms, size_sqm, image_url, gallery, status, featured)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(nextRef(db), p.title, p.description, p.type, p.listing, p.location, p.price, p.currency, p.bedrooms, p.bathrooms, p.size_sqm, p.image_url, p.gallery, p.status, p.featured);
-    res.redirect('/admin/properties');
+  admin.post('/properties', async (req, res, next) => {
+    try {
+      const { p, errors } = readProperty(req.body);
+      if (req.uploadError) errors.push(req.uploadError);
+      if (errors.length) return propertyForm(res, p, errors, 400);
+      await applyUploads(req, p);
+      db.prepare(`INSERT INTO properties (ref, title, description, type, listing, location, price, currency, bedrooms, bathrooms, size_sqm, image_url, gallery, status, featured)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(nextRef(db), p.title, p.description, p.type, p.listing, p.location, p.price, p.currency, p.bedrooms, p.bathrooms, p.size_sqm, p.image_url, p.gallery, p.status, p.featured);
+      res.redirect('/admin/properties');
+    } catch (err) { next(err); }
   });
 
   admin.get('/properties/:id/edit', (req, res, next) => {
@@ -280,15 +320,19 @@ function createApp(options = {}) {
     propertyForm(res, property);
   });
 
-  admin.post('/properties/:id', (req, res, next) => {
-    const existing = db.prepare('SELECT id, ref FROM properties WHERE id = ?').get(intOrNull(req.params.id));
-    if (!existing) return next();
-    const { p, errors } = readProperty(req.body);
-    if (errors.length) return propertyForm(res, { ...p, ...existing }, errors, 400);
-    db.prepare(`UPDATE properties SET title = ?, description = ?, type = ?, listing = ?, location = ?, price = ?, currency = ?,
-      bedrooms = ?, bathrooms = ?, size_sqm = ?, image_url = ?, gallery = ?, status = ?, featured = ? WHERE id = ?`)
-      .run(p.title, p.description, p.type, p.listing, p.location, p.price, p.currency, p.bedrooms, p.bathrooms, p.size_sqm, p.image_url, p.gallery, p.status, p.featured, existing.id);
-    res.redirect('/admin/properties');
+  admin.post('/properties/:id', async (req, res, next) => {
+    try {
+      const existing = db.prepare('SELECT id, ref FROM properties WHERE id = ?').get(intOrNull(req.params.id));
+      if (!existing) return next();
+      const { p, errors } = readProperty(req.body);
+      if (req.uploadError) errors.push(req.uploadError);
+      if (errors.length) return propertyForm(res, { ...p, ...existing }, errors, 400);
+      await applyUploads(req, p);
+      db.prepare(`UPDATE properties SET title = ?, description = ?, type = ?, listing = ?, location = ?, price = ?, currency = ?,
+        bedrooms = ?, bathrooms = ?, size_sqm = ?, image_url = ?, gallery = ?, status = ?, featured = ? WHERE id = ?`)
+        .run(p.title, p.description, p.type, p.listing, p.location, p.price, p.currency, p.bedrooms, p.bathrooms, p.size_sqm, p.image_url, p.gallery, p.status, p.featured, existing.id);
+      res.redirect('/admin/properties');
+    } catch (err) { next(err); }
   });
 
   admin.post('/properties/:id/delete', (req, res) => {
