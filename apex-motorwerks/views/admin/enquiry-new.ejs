@@ -1,0 +1,31 @@
+<%- include('../partials/admin-head', { adminNav: 'enquiries' }) %>
+<% const sel = (a, b) => (a === b ? 'selected' : ''); %>
+<div class="admin-bar"><h1>Log an enquiry</h1><a class="textlink" href="/admin/enquiries">← All enquiries</a></div>
+
+<% if (errors.length) { %><div class="errors"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }); %></ul></div><% } %>
+
+<form class="panel" method="post" action="/admin/enquiries">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="grid2">
+    <div class="form-row"><label class="field-label" for="name">Customer name *</label><input class="input" id="name" name="name" value="<%= form.name || '' %>" required></div>
+    <div class="form-row"><label class="field-label" for="src">Source</label>
+      <select class="input" id="src" name="source"><% SOURCES.forEach(function (s) { %><option value="<%= s %>" <%= sel(form.source, s) %>><%= label(s) %></option><% }); %></select>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="form-row"><label class="field-label" for="phone">Phone</label><input class="input" id="phone" name="phone" value="<%= form.phone || '' %>"></div>
+    <div class="form-row"><label class="field-label" for="email">Email</label><input class="input" id="email" name="email" type="email" value="<%= form.email || '' %>"></div>
+  </div>
+  <div class="grid2">
+    <div class="form-row"><label class="field-label" for="veh">Vehicle</label>
+      <select class="input" id="veh" name="vehicle_id"><option value="">General enquiry</option>
+        <% vehicles.forEach(function (v) { %><option value="<%= v.id %>" <%= sel(String(form.vehicle_id), String(v.id)) %>><%= v.ref %> · <%= [v.make, v.model, v.variant].filter(Boolean).join(' ') %></option><% }); %>
+      </select>
+    </div>
+    <div class="form-row"><label class="field-label" for="fu">Next follow-up</label><input class="input" id="fu" name="next_follow_up" type="date" value="<%= form.next_follow_up || '' %>"></div>
+  </div>
+  <div class="form-row"><label class="field-label" for="msg">Message / notes</label><textarea class="input" id="msg" name="message" rows="4" maxlength="2000"><%= form.message || '' %></textarea></div>
+  <div class="form-actions"><button class="btn" type="submit"><%- icon('check') %> Save enquiry</button> <a class="textlink" href="/admin/enquiries">Cancel</a></div>
+</form>
+
+<%- include('../partials/admin-foot') %>

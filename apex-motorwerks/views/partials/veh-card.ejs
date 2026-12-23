@@ -1,0 +1,25 @@
+<a class="veh-card reveal" href="/inventory/<%= v.id %>">
+  <div class="media">
+    <% if (v.image_url) { %>
+      <img src="<%= thumb(v.image_url) %>" alt="<%= vehicleName(v) %>" loading="lazy" width="800" height="550">
+    <% } %>
+    <% if (v.status === 'reserved') { %><span class="tag reserved">Reserved</span>
+    <% } else if (v.status === 'sold') { %><span class="tag">Sold</span>
+    <% } else if (v.featured) { %><span class="tag">Flagship</span><% } %>
+  </div>
+  <div class="body">
+    <span class="ref"><%= v.ref %></span>
+    <h3><%= v.make %> <%= v.model %></h3>
+    <span class="yr"><%= v.year %><% if (v.variant) { %> · <%= v.variant %><% } %><% if (v.mileage_km != null) { %> · <%= mileage(v.mileage_km) %><% } %></span>
+    <div class="specs">
+      <% if (v.power_ps) { %><span><%- icon('gauge') %><%= v.power_ps %> PS</span><% } %>
+      <span><%- icon('settings-2') %><%= short(v.drivetrain) %></span>
+      <% if (v.top_speed) { %><span><%- icon('zap') %><%= v.top_speed %> km/h</span><% } %>
+      <% if (v.accel) { %><span><%- icon('clock') %><%= v.accel %></span><% } %>
+    </div>
+    <div class="foot">
+      <span class="price <%= v.price ? '' : 'poa' %>"><%= money(v.price, v.currency) %></span>
+      <span class="textlink">View<%- icon('arrow-right') %></span>
+    </div>
+  </div>
+</a>

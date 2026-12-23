@@ -1,0 +1,71 @@
+<%- include('partials/head', { navKey: 'inventory' }) %>
+<%
+  const active = f.q || f.body || f.drivetrain || f.transmission || f.sort !== 'newest';
+  const sel = (a, b) => (a === b ? 'selected' : '');
+%>
+<section class="page-head">
+  <div class="container">
+    <div class="crumb"><a href="/">Home</a><%- icon('chevron-right') %> Inventory</div>
+    <h1>The inventory</h1>
+    <p>Every car we have for sale, plus sample track machinery. All examples are demonstration listings — prices are shown on application.</p>
+  </div>
+</section>
+
+<div class="toolbar">
+  <div class="container row">
+    <input type="checkbox" id="filter-open" class="filter-cb" aria-hidden="true">
+    <label class="filter-open-btn" for="filter-open"><%- icon('sliders-horizontal') %> Filters</label>
+    <form class="filter-form" method="get" action="/inventory">
+      <div class="field"><input type="search" name="q" placeholder="Search model, spec or ref…" value="<%= f.q %>" aria-label="Search"></div>
+      <div class="field sel">
+        <select name="body" aria-label="Body style">
+          <option value="">All body styles</option>
+          <% BODIES.forEach(function (b) { %><option value="<%= b %>" <%= sel(f.body, b) %>><%= label(b) %></option><% }); %>
+        </select>
+      </div>
+      <div class="field sel">
+        <select name="drivetrain" aria-label="Drivetrain">
+          <option value="">All drivetrains</option>
+          <% DRIVETRAINS.forEach(function (d) { %><option value="<%= d %>" <%= sel(f.drivetrain, d) %>><%= label(d) %></option><% }); %>
+        </select>
+      </div>
+      <div class="field sel">
+        <select name="transmission" aria-label="Gearbox">
+          <option value="">All gearboxes</option>
+          <% TRANSMISSIONS.forEach(function (t) { %><option value="<%= t %>" <%= sel(f.transmission, t) %>><%= label(t) %></option><% }); %>
+        </select>
+      </div>
+      <div class="field sel">
+        <select name="sort" aria-label="Sort">
+          <option value="newest" <%= sel(f.sort,'newest') %>>Featured first</option>
+          <option value="year_desc" <%= sel(f.sort,'year_desc') %>>Year: newest</option>
+          <option value="year_asc" <%= sel(f.sort,'year_asc') %>>Year: oldest</option>
+          <option value="power_desc" <%= sel(f.sort,'power_desc') %>>Most powerful</option>
+        </select>
+      </div>
+      <button class="btn sm" type="submit">Apply</button>
+      <button class="btn sm ghost filter-done" type="button" data-filter-done>Done</button>
+    </form>
+    <label class="filter-scrim" for="filter-open" aria-hidden="true"></label>
+    <span class="count"><%= vehicles.length %> <%= vehicles.length === 1 ? 'car' : 'cars' %></span>
+    <% if (active) { %><a class="filter-reset" href="/inventory">Reset</a><% } %>
+  </div>
+</div>
+
+<section class="band paper">
+  <div class="container">
+    <% if (vehicles.length) { %>
+      <div class="veh-grid">
+        <% vehicles.forEach(function (v) { %><%- include('partials/veh-card', { v: v }) %><% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty">
+        <%- icon('car') %>
+        <h2>No cars match those filters.</h2>
+        <p>Try widening your search, or <a class="textlink" href="/inventory">reset the filters</a>.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

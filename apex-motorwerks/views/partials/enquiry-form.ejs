@@ -1,0 +1,27 @@
+<form class="enquiry-form" method="post" action="/enquiries" novalidate>
+  <% if (typeof vehicle !== 'undefined' && vehicle) { %><input type="hidden" name="vehicle_id" value="<%= vehicle.id %>"><% } %>
+  <% if (typeof errors !== 'undefined' && errors.length) { %>
+    <div class="errors"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }); %></ul></div>
+  <% } %>
+  <div class="form-row">
+    <label class="field-label" for="ef-name">Your name</label>
+    <input class="input" id="ef-name" name="name" value="<%= (typeof form !== 'undefined' && form.name) || '' %>" required>
+  </div>
+  <div class="grid2">
+    <div class="form-row">
+      <label class="field-label" for="ef-phone">Phone / WhatsApp</label>
+      <input class="input" id="ef-phone" name="phone" inputmode="tel" value="<%= (typeof form !== 'undefined' && form.phone) || '' %>">
+    </div>
+    <div class="form-row">
+      <label class="field-label" for="ef-email">Email</label>
+      <input class="input" id="ef-email" name="email" type="email" value="<%= (typeof form !== 'undefined' && form.email) || '' %>">
+    </div>
+  </div>
+  <div class="form-row">
+    <label class="field-label" for="ef-message">Message</label>
+    <textarea class="input" id="ef-message" name="message" rows="4" placeholder="<%= (typeof vehicle !== 'undefined' && vehicle) ? ('I would like to arrange a viewing of the ' + vehicleName(vehicle) + ' (' + vehicle.ref + ').') : 'Tell us which car you are interested in, or what you are looking for.' %>"><%= (typeof form !== 'undefined' && form.message) || '' %></textarea>
+  </div>
+  <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <button class="btn block" type="submit"><%- icon('send') %> Send enquiry</button>
+  <p class="form-note">Demonstration form — submissions are stored in the demo dashboard only and are not sent to a real dealership.</p>
+</form>

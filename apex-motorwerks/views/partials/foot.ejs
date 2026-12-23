@@ -1,0 +1,34 @@
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="cols">
+      <div>
+        <a class="brand" href="/"><span class="mark">APEX<b>·</b>MOTORWERKS</span></a>
+        <p>A specialist Porsche dealership concept: curated sports cars, honest condition reports, and one point of contact from first enquiry to handover.</p>
+      </div>
+      <div><h4>Explore</h4><ul>
+        <li><a href="/inventory">All inventory</a></li>
+        <li><a href="/inventory/1">911 GT3 RS</a></li>
+        <li><a href="/inventory?drivetrain=rwd">Rear-wheel drive</a></li>
+        <li><a href="/about">The dealership</a></li>
+      </ul></div>
+      <div><h4>Enquire</h4><ul>
+        <li><a href="/contact">Contact & viewings</a></li>
+        <li><a href="<%= waLink('Hello Apex Motorwerks, I would like to ask about a vehicle.') %>" rel="noopener">WhatsApp</a></li>
+        <li><a href="/admin/login">Staff sign in</a></li>
+      </ul></div>
+      <div><h4>Visit</h4><ul>
+        <li><%= site.address %></li>
+        <li><a href="tel:<%= site.phone.replace(/[^\d+]/g, '') %>"><%= site.phone %></a></li>
+        <li><a href="mailto:<%= site.email %>"><%= site.email %></a></li>
+      </ul></div>
+    </div>
+    <div class="legal">
+      <span>© <%= new Date().getFullYear() %> <%= site.name %> — demonstration site.</span>
+      <span>Built by Radiant InnovaTech. Not affiliated with Dr. Ing. h.c. F. Porsche AG. Photography: illustrative stock (Pexels licence).</span>
+    </div>
+  </div>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= site.name %> staff</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body class="admin">
+<header class="admin-top">
+  <div class="container bar">
+    <a class="brand" href="/admin"><span class="mark">APEX<b>·</b>MOTORWERKS</span></a>
+    <nav>
+      <a href="/admin" class="<%= adminNav === 'dashboard' ? 'on' : '' %>">Dashboard</a>
+      <a href="/admin/vehicles" class="<%= adminNav === 'vehicles' ? 'on' : '' %>">Vehicles</a>
+      <a href="/admin/enquiries" class="<%= adminNav === 'enquiries' ? 'on' : '' %>">Enquiries</a>
+      <a href="/" class="hide-sm">View site</a>
+      <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="textlink" type="submit">Sign out</button></form>
+    </nav>
+  </div>
+</header>
+<div class="admin-wrap">

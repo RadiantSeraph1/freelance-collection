@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %><% if (title !== site.name && !title.startsWith(site.name)) { %> | <%= site.name %><% } %></title>
+  <meta name="description" content="<%= typeof metaDesc !== 'undefined' ? metaDesc : 'Specialist Porsche sales, sourcing and servicing in Accra. View the inventory and arrange a private viewing.' %>">
+  <% if (site.demo) { %><meta name="robots" content="noindex"><% } %>
+  <meta name="theme-color" content="#0c0d10">
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<%
+  const isHome = path === '/';
+  const navKey = locals.navKey || '';
+%>
+<body<%= typeof bodyClass !== 'undefined' ? ' class="' + bodyClass + '"' : '' %>>
+<% if (site.demo) { %><div class="demo-banner"><strong>Demonstration</strong> by Radiant InnovaTech · <%= site.name %> is a fictional dealership. Vehicles shown are sample listings; photography is illustrative stock; specifications are from Porsche public data.<% if (site.temporary) { %> Changes you make here are temporary.<% } %></div><% } %>
+<header class="site-header <%= isHome ? '' : 'pinned' %>" <%= isHome ? 'data-sticky' : '' %>>
+  <div class="container bar">
+    <a class="brand" href="/">
+      <span class="mark">APEX<b>·</b>MOTORWERKS</span>
+      <span class="sub hide-sm"><%= site.tagline %></span>
+    </a>
+    <button class="nav-toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false"><%- icon('menu') %></button>
+    <nav class="main-nav" aria-label="Main">
+      <button class="nav-close" data-nav-close aria-label="Close menu"><%- icon('x') %></button>
+      <a href="/inventory" <%- navKey === 'inventory' ? 'aria-current="page"' : '' %>>Inventory</a>
+      <a href="/inventory/1" <%- navKey === 'gt3rs' ? 'aria-current="page"' : '' %>>911 GT3 RS</a>
+      <a href="/about" <%- navKey === 'about' ? 'aria-current="page"' : '' %>>Dealership</a>
+      <a href="/contact" <%- navKey === 'contact' ? 'aria-current="page"' : '' %>>Contact</a>
+      <% if (session) { %><a href="/admin">Staff</a><% } %>
+      <a class="btn sm" href="/contact">Book a viewing</a>
+    </nav>
+  </div>
+</header>
+<div class="nav-scrim" data-nav-scrim aria-hidden="true"></div>
+<main>

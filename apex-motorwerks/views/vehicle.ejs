@@ -1,0 +1,102 @@
+<%- include('partials/head', { navKey: vehicle.id === 1 ? 'gt3rs' : 'inventory' }) %>
+<%
+  const p = photos(vehicle);
+  const specs = specPairs(vehicle);
+  const statusClass = vehicle.status === 'reserved' ? 'reserved' : vehicle.status === 'sold' ? 'sold' : '';
+  const hl = String(vehicle.highlights || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+%>
+<section class="band paper">
+  <div class="container">
+    <p class="vd-ref"><a class="textlink" href="/inventory"><%- icon('chevron-left') %> Inventory</a> &nbsp;·&nbsp; <%= vehicle.ref %></p>
+
+    <div class="vd-gallery reveal">
+      <figure class="main" data-lb="<%= p[0] %>">
+        <% if (p[0]) { %><img src="<%= p[0] %>" alt="<%= vehicleName(vehicle) %>" width="1200" height="825" fetchpriority="high"><% } %>
+      </figure>
+      <% if (p[1]) { %><figure data-lb="<%= p[1] %>"><img src="<%= thumb(p[1]) %>" alt="<%= vehicleName(vehicle) %> detail" loading="lazy"></figure><% } %>
+      <% if (p[2]) { %><figure data-lb="<%= p[2] %>"><img src="<%= thumb(p[2]) %>" alt="<%= vehicleName(vehicle) %> detail" loading="lazy"><% if (p.length > 3) { %><span class="more"><%- icon('maximize') %> +<%= p.length - 3 %></span><% } %></figure><% } %>
+      <% p.slice(3).forEach(function (x) { %><span data-lb="<%= x %>" hidden></span><% }); %>
+    </div>
+
+    <div class="vd-grid">
+      <div class="vd-main">
+        <h1><%= vehicle.make %> <%= vehicle.model %></h1>
+        <p class="vd-sub"><%= vehicle.year %><% if (vehicle.variant) { %> · <%= vehicle.variant %><% } %><% if (vehicle.exterior) { %> · <%= vehicle.exterior %><% } %><% if (vehicle.mileage_km != null) { %> · <%= mileage(vehicle.mileage_km) %><% } %></p>
+
+        <% if (hl.length) { %>
+        <ul class="vd-highlights">
+          <% hl.forEach(function (h) { %><li><%- icon('circle-check') %><span><%= h %></span></li><% }); %>
+        </ul>
+        <% } %>
+
+        <% if (vehicle.description) { %><p class="lead u-narrow"><%= vehicle.description %></p><% } %>
+
+        <% if (specs.length) { %>
+        <table class="spec-table light u-mt">
+          <caption>Full technical specification</caption>
+          <% var g = ''; specs.forEach(function (s) { if (s.group !== g) { g = s.group; %>
+            <tr class="grp"><th colspan="2"><%= g %></th></tr>
+          <% } %>
+            <tr><th><%= s.label %></th><td><%= s.value %></td></tr>
+          <% }); %>
+        </table>
+        <p class="spec-note">Source: Porsche AG public technical data, 992.1 911 GT3 RS. Reference only — demonstration listing.</p>
+        <% } %>
+      </div>
+
+      <aside class="vd-aside">
+        <div class="price <%= vehicle.price ? '' : 'poa' %>"><%= money(vehicle.price, vehicle.currency) %></div>
+        <div class="status <%= statusClass %>"><span class="dot"></span> <%= label(vehicle.status) %></div>
+
+        <div class="keyspecs">
+          <div><div class="k"><%- icon('gauge') %> Power</div><div class="v"><%= vehicle.power_ps ? vehicle.power_ps + ' PS' : '—' %></div></div>
+          <div><div class="k"><%- icon('clock') %> 0–100</div><div class="v"><%= vehicle.accel || '—' %></div></div>
+          <div><div class="k"><%- icon('zap') %> Top speed</div><div class="v"><%= vehicle.top_speed ? vehicle.top_speed + ' km/h' : '—' %></div></div>
+          <div><div class="k"><%- icon('settings-2') %> Drive</div><div class="v"><%= short(vehicle.drivetrain) %></div></div>
+          <div><div class="k"><%- icon('cog') %> Gearbox</div><div class="v"><%= label(vehicle.transmission) %></div></div>
+          <div><div class="k"><%- icon('calendar') %> Year</div><div class="v"><%= vehicle.year %></div></div>
+        </div>
+
+        <a class="btn block" href="#enquire"><%- icon('send') %> Enquire about this car</a>
+        <a class="btn ghost block u-mt-xs" href="<%= waLink('Hello Apex Motorwerks, I am interested in the ' + vehicleName(vehicle) + ' (' + vehicle.ref + ').') %>" rel="noopener"><%- icon('message-circle') %> WhatsApp us</a>
+        <p class="form-note">Reference <%= vehicle.ref %> · Sample listing</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band paper-2" id="enquire">
+  <div class="container">
+    <div class="vd-grid u-mt0">
+      <div>
+        <p class="eyebrow">Enquiry</p>
+        <h2 class="h2-sm">Interested in the <%= vehicle.model %>?</h2>
+        <p class="lead u-mt-sm">Send a message about <span class="mono"><%= vehicle.ref %></span> and a specialist will reply with availability, full history and viewing times.</p>
+      </div>
+      <div>
+        <%- include('partials/enquiry-form', { vehicle: vehicle, form: form, errors: errors }) %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (similar && similar.length) { %>
+<section class="band paper">
+  <div class="container">
+    <div class="sec-head"><p class="eyebrow">Also in stock</p><h2 class="h2-sm">You might also consider</h2></div>
+    <div class="veh-grid">
+      <% similar.forEach(function (v) { %><%- include('partials/veh-card', { v: v }) %><% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<div class="lightbox" data-lightbox aria-hidden="true">
+  <button class="lb-close" aria-label="Close"><%- icon('x') %></button>
+  <button class="lb-prev" aria-label="Previous"><%- icon('chevron-left') %></button>
+  <img src="" alt="Vehicle photograph">
+  <button class="lb-next" aria-label="Next"><%- icon('chevron-right') %></button>
+  <span class="lb-count"></span>
+</div>
+
+<%- include('partials/foot') %>

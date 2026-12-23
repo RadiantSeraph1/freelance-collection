@@ -1,0 +1,130 @@
+<%- include('partials/head', { navKey: '' }) %>
+
+<!-- ============ 01 · HERO ============ -->
+<section class="hero">
+  <div class="hero-media" data-parallax>
+    <% if (hero) { %><img src="<%= hero.image_url %>" alt="<%= vehicleName(hero) %>" width="1600" height="2400" fetchpriority="high"><% } %>
+  </div>
+  <div class="hero-ghost" aria-hidden="true">911</div>
+  <div class="container">
+    <p class="eyebrow"><span class="num">01</span> — The flagship</p>
+    <h1>911 GT3 RS<span class="sub">Motorsport, made for the road</span></h1>
+    <p class="lead">A naturally aspirated flat-six that revs to 9,000 rpm, an F1-style DRS rear wing, and aerodynamics lifted straight from the track. Our flagship listing — presented in full.</p>
+    <div class="cta-row">
+      <% if (hero) { %><a class="btn" href="/inventory/<%= hero.id %>"><%- icon('arrow-right') %> Enquire about this GT3 RS</a><% } %>
+      <a class="btn on-dark ghost" href="/inventory">Explore the inventory</a>
+    </div>
+    <div class="statline">
+      <div class="stat"><div class="v">525</div><div class="k">PS</div></div>
+      <div class="stat"><div class="v">9,000</div><div class="k">rpm redline</div></div>
+      <div class="stat"><div class="v">3.2 s</div><div class="k">0–100 km/h</div></div>
+      <div class="stat"><div class="v">296</div><div class="k">km/h top speed</div></div>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#profile" aria-label="Scroll to details">Scroll<%- icon('chevron-down') %></a>
+</section>
+
+<!-- ============ 02 · PROFILE + VERIFIED SPECS ============ -->
+<section class="band paper" id="profile">
+  <div class="container">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><span class="num">02</span> — The car</p>
+      <h2>The 992 GT3 RS, in detail.</h2>
+      <p>Porsche’s most uncompromising 911. Every figure below is drawn from Porsche’s published technical data for the 992.1 generation — not rounded, not embellished.</p>
+    </div>
+    <div class="profile">
+      <figure class="profile-figure reveal">
+        <img src="/img/gt3rs-showroom-lg.jpg" alt="Porsche 911 GT3 RS, three-quarter view" loading="lazy" width="1600" height="2000">
+        <figcaption>992 911 GT3 RS · illustrative stock photography</figcaption>
+      </figure>
+      <div class="reveal d1">
+        <table class="spec-table light">
+          <% if (hero) { var g=''; specPairs(hero).forEach(function (s) { if (s.group !== g) { g = s.group; %>
+            <tr class="grp"><th colspan="2"><%= g %></th></tr>
+          <% } %>
+            <tr><th><%= s.label %></th><td><%= s.value %></td></tr>
+          <% }); } %>
+        </table>
+        <p class="spec-note">Source: Porsche AG public technical data, 992.1 911 GT3 RS. Figures for reference only; this is a demonstration listing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 · ENGINEERING / AERO ============ -->
+<section class="band ink">
+  <div class="container">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><span class="num">03</span> — Engineering</p>
+      <h2>Downforce you can see.</h2>
+      <p>The RS wears its performance on the outside: a swan-neck rear wing, aggressive cooling, and a cockpit stripped to its purpose.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature reveal">
+        <div class="shot"><img src="<%= '/img/aero-wing-md.jpg' %>" alt="Swan-neck rear wing with DRS" loading="lazy" width="800" height="1066"></div>
+        <div class="cap-num">A1</div>
+        <h3>DRS active aero</h3>
+        <p>A two-element rear wing generates up to 860 kg of downforce at 285 km/h and opens on demand to cut drag down the straights.</p>
+      </article>
+      <article class="feature reveal d1">
+        <div class="shot"><img src="<%= '/img/louvre-md.jpg' %>" alt="Aerodynamic detailing" loading="lazy" width="800" height="1200"></div>
+        <div class="cap-num">A2</div>
+        <h3>Cooling &amp; brakes</h3>
+        <p>A centrally mounted radiator frees the front wheel arches for air outlets, feeding the carbon-ceramic brakes and the flat-six.</p>
+      </article>
+      <article class="feature reveal d2">
+        <div class="shot"><img src="<%= '/img/cockpit-md.jpg' %>" alt="GT3 bucket seat and roll cage" loading="lazy" width="800" height="900"></div>
+        <div class="cap-num">A3</div>
+        <h3>A driver’s cockpit</h3>
+        <p>Full bucket seats, a bolt-in cage and steering-wheel rotary controls for the dampers, differential and wing — motorsport ergonomics.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 · GALLERY ============ -->
+<section class="band paper-2">
+  <div class="container">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><span class="num">04</span> — Gallery</p>
+      <h2>From every angle.</h2>
+    </div>
+  </div>
+  <div class="container">
+    <div class="gallery-rail reveal">
+      <% ['gt3rs-hero','headlight','aero-wing','desert-rear','louvre','gt3rs-showroom'].forEach(function (n) { %>
+        <figure><img src="/img/<%= n %>-md.jpg" alt="Porsche 911 GT3 RS detail" loading="lazy" width="800" height="500"></figure>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 · THE COLLECTION ============ -->
+<section class="band paper">
+  <div class="container">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><span class="num">05</span> — The collection</p>
+      <h2>More from the showroom.</h2>
+      <p>A rotating selection of 911s, from everyday GTS to track-only Cup cars. Every example is a sample listing for this demonstration.</p>
+    </div>
+    <div class="veh-grid">
+      <% collection.forEach(function (v) { %>
+        <%- include('partials/veh-card', { v: v }) %>
+      <% }); %>
+    </div>
+    <div class="sec-foot reveal"><a class="btn ghost" href="/inventory">See the full inventory<%- icon('arrow-right') %></a></div>
+  </div>
+</section>
+
+<!-- ============ 06 · CTA ============ -->
+<section class="cta-band">
+  <div class="bg"><img src="/img/desert-rear-lg.jpg" alt="Porsche 911 at dusk" loading="lazy" width="1600" height="1069"></div>
+  <div class="container">
+    <p class="eyebrow"><span class="num">06</span> — Visit us</p>
+    <h2 class="reveal">Arrange a private viewing.</h2>
+    <p class="reveal">Tell us which car you have in mind and we’ll set aside the time. One specialist will look after you from first message to handover.</p>
+    <a class="btn reveal" href="/contact"><%- icon('calendar') %> Book a viewing</a>
+  </div>
+</section>
+
+<%- include('partials/foot') %>
