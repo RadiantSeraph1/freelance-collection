@@ -13,8 +13,8 @@
   <input type="hidden" name="_csrf" value="<%= csrf %>">
 
   <div class="grid3">
-    <div class="form-row"><label class="field-label" for="make">Make</label><input class="input" id="make" name="make" value="<%= v(vehicle.make) || 'Porsche' %>" maxlength="40"></div>
-    <div class="form-row"><label class="field-label" for="model">Model *</label><input class="input" id="model" name="model" value="<%= v(vehicle.model) %>" maxlength="60" required></div>
+    <div class="form-row"><label class="field-label" for="make">Make *</label><input class="input" id="make" name="make" value="<%= v(vehicle.make) %>" maxlength="40" placeholder="Toyota" required></div>
+    <div class="form-row"><label class="field-label" for="model">Model *</label><input class="input" id="model" name="model" value="<%= v(vehicle.model) %>" maxlength="60" placeholder="RAV4" required></div>
     <div class="form-row"><label class="field-label" for="variant">Variant</label><input class="input" id="variant" name="variant" value="<%= v(vehicle.variant) %>" maxlength="60"></div>
   </div>
 

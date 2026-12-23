@@ -39,18 +39,18 @@ test('health check and home page respond', async () => {
   assert.match(html, /525/); // verified spec figure present
 });
 
-test('inventory lists cars and filters by drivetrain', async () => {
+test('inventory lists cars and filters by make', async () => {
   const all = await (await fetch(`${base}/inventory`)).text();
   assert.match(all, /APX-901/);
-  const awd = await (await fetch(`${base}/inventory?drivetrain=awd`)).text();
-  assert.match(awd, /APX-903/);      // Carrera 4 GTS is AWD
-  assert.doesNotMatch(awd, /APX-901/); // GT3 RS (RWD) excluded
+  const toyota = await (await fetch(`${base}/inventory?make=Toyota`)).text();
+  assert.match(toyota, /APX-905/);      // RAV4 is a Toyota
+  assert.doesNotMatch(toyota, /APX-901/); // GT3 RS (Porsche) excluded
 });
 
 test('inventory search narrows results', async () => {
-  const res = await (await fetch(`${base}/inventory?q=Touring`)).text();
-  assert.match(res, /APX-906/);
-  assert.doesNotMatch(res, /APX-903/);
+  const res = await (await fetch(`${base}/inventory?q=Wrangler`)).text();
+  assert.match(res, /APX-906/);          // Jeep Wrangler
+  assert.doesNotMatch(res, /APX-903/);   // GLE excluded
 });
 
 test('vehicle detail shows verified specs for the GT3 RS', async () => {
@@ -134,6 +134,24 @@ test('staff can update an enquiry status and it persists with a note', async () 
   assert.equal(updated.status, 'contacted');
   const notes = db.prepare('SELECT * FROM enquiry_notes WHERE enquiry_id = ?').all(e.id);
   assert.ok(notes.some((n) => /Called back/.test(n.note)));
+});
+
+test('staff can change the flagship campaign and the home hero follows', async () => {
+  const { cookie, csrf } = await login();
+  const corolla = db.prepare("SELECT id FROM vehicles WHERE ref='APX-908'").get();
+  const res = await fetch(`${base}/admin/campaign`, {
+    ...form({
+      _csrf: csrf, vehicle_id: String(corolla.id), eyebrow: 'Deal of the month',
+      headline: 'Toyota Corolla', subhead: 'A sensible first car.', cta_label: 'See the Corolla',
+      claims: 'Low running costs\nEasy to service', _headers: { cookie },
+    }),
+  });
+  assert.equal(res.status, 302);
+  const home = await (await fetch(`${base}/`)).text();
+  assert.match(home, /Deal of the month/);
+  assert.match(home, /Toyota Corolla/);
+  const camp = db.prepare('SELECT vehicle_id FROM campaign WHERE id = 1').get();
+  assert.equal(camp.vehicle_id, corolla.id);
 });
 
 test('bad CSRF token is rejected', async () => {

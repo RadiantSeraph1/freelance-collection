@@ -1,4 +1,4 @@
-<%- include('partials/head', { navKey: vehicle.id === 1 ? 'gt3rs' : 'inventory' }) %>
+<%- include('partials/head', { navKey: (featuredId && vehicle.id === featuredId) ? 'featured' : 'inventory' }) %>
 <%
   const p = photos(vehicle);
   const specs = specPairs(vehicle);
@@ -40,7 +40,11 @@
             <tr><th><%= s.label %></th><td><%= s.value %></td></tr>
           <% }); %>
         </table>
-        <p class="spec-note">Source: Porsche AG public technical data, 992.1 911 GT3 RS. Reference only — demonstration listing.</p>
+        <% if (/porsche/i.test(vehicle.make)) { %>
+          <p class="spec-note">Source: Porsche AG public technical data, 992.1 911 GT3 RS. Reference only — demonstration listing.</p>
+        <% } else { %>
+          <p class="spec-note">Representative manufacturer figures for this model and trim. Reference only — demonstration listing.</p>
+        <% } %>
         <% } %>
       </div>
 
@@ -58,8 +62,7 @@
         </div>
 
         <a class="btn block" href="#enquire"><%- icon('send') %> Enquire about this car</a>
-        <a class="btn ghost block u-mt-xs" href="<%= waLink('Hello Apex Motorwerks, I am interested in the ' + vehicleName(vehicle) + ' (' + vehicle.ref + ').') %>" rel="noopener"><%- icon('message-circle') %> WhatsApp us</a>
-        <p class="form-note">Reference <%= vehicle.ref %> · Sample listing</p>
+        <p class="form-note">Reference <%= vehicle.ref %> · Sample listing. The enquiry form is the demo contact flow — phone and WhatsApp are not connected.</p>
       </aside>
     </div>
   </div>

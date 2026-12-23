@@ -1,0 +1,52 @@
+<%- include('../partials/admin-head', { adminNav: 'campaign' }) %>
+<%
+  const v = (x) => (x == null ? '' : x);
+  const errs = (typeof errors !== 'undefined' && errors) ? errors : [];
+  const heroImg = v(campaign.hero_image) || (selected && selected.image_url) || '';
+%>
+<div class="admin-bar"><h1>Flagship campaign</h1><a class="textlink" href="/" target="_blank" rel="noopener">View home page ↗</a></div>
+<p class="muted u-mb">This drives the home-page hero. Pick the car to feature and write its headline — the rest of the site stays the same. Swap the Porsche for a Mercedes or a Corolla here and the home page follows.</p>
+
+<% if (saved) { %><div class="flash ok"><%- icon('check') %> Campaign saved. The home page now features it.</div><% } %>
+<% if (errs.length) { %><div class="errors"><ul><% errs.forEach(function (e) { %><li><%= e %></li><% }); %></ul></div><% } %>
+
+<form class="panel" method="post" action="/admin/campaign" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+  <div class="form-row">
+    <label class="field-label" for="vehicle_id">Featured vehicle</label>
+    <select class="input" id="vehicle_id" name="vehicle_id">
+      <option value="">— none —</option>
+      <% vehicles.forEach(function (veh) { %>
+        <option value="<%= veh.id %>" <%= campaign.vehicle_id === veh.id ? 'selected' : '' %>><%= veh.ref %> — <%= [veh.make, veh.model, veh.variant].filter(Boolean).join(' ') %></option>
+      <% }); %>
+    </select>
+  </div>
+
+  <div class="grid2">
+    <div class="form-row"><label class="field-label" for="eyebrow">Eyebrow (small line above)</label><input class="input" id="eyebrow" name="eyebrow" value="<%= v(campaign.eyebrow) %>" maxlength="80" placeholder="This month at Apex Motorwerks"></div>
+    <div class="form-row"><label class="field-label" for="cta_label">Button label</label><input class="input" id="cta_label" name="cta_label" value="<%= v(campaign.cta_label) %>" maxlength="60" placeholder="Explore the featured GT3 RS"></div>
+  </div>
+
+  <div class="form-row"><label class="field-label" for="headline">Headline</label><input class="input" id="headline" name="headline" value="<%= v(campaign.headline) %>" maxlength="80" placeholder="911 GT3 RS"></div>
+  <div class="form-row"><label class="field-label" for="subhead">Supporting line</label><textarea class="input" id="subhead" name="subhead" rows="2" maxlength="300" placeholder="One or two sentences about the car and what the buyer can do."><%= v(campaign.subhead) %></textarea></div>
+  <div class="form-row"><label class="field-label" for="claims">Claims (one per line, up to 4)</label><textarea class="input" id="claims" name="claims" rows="4" maxlength="400" placeholder="4.0-litre naturally aspirated flat-six&#10;9,000 rpm redline"><%= v(campaign.claims) %></textarea>
+    <p class="photo-hint">Keep these factual — they appear as verified-style callouts on the hero.</p>
+  </div>
+
+  <fieldset>
+    <legend>Hero image</legend>
+    <p class="muted u-mb">Leave empty to use the featured vehicle’s own main photo. Upload only to override it.</p>
+    <% if (heroImg) { %>
+      <div class="photo-grid">
+        <label><img src="<%= thumb(heroImg) %>" alt="Current hero image"><% if (v(campaign.hero_image)) { %><span class="rm"><input type="checkbox" name="remove_image" value="1"> Remove override</span><% } else { %><span class="rm muted">Using vehicle photo</span><% } %></label>
+      </div>
+    <% } %>
+    <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp">
+    <p class="photo-hint">JPG, PNG or WebP · up to 6 MB.</p>
+  </fieldset>
+
+  <div class="form-actions"><button class="btn" type="submit"><%- icon('check') %> Save campaign</button> <a class="textlink" href="/admin">Cancel</a></div>
+</form>
+
+<%- include('../partials/admin-foot') %>

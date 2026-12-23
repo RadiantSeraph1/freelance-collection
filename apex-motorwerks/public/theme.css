@@ -1,8 +1,10 @@
 /* ============================================================================
    Apex Motorwerks — bespoke theme.
-   Art direction: precision engineering, racing heritage, restraint, cinematic.
-   Base: ink/near-black cinematic sections against warm paper. One accent —
-   amber/bronze, sampled from the hero car. Two typefaces: Archivo + Inter.
+   Art direction: modern automotive editorial, precision engineering, movement.
+   Palette: cool graphite and near-black against clean neutral white and brushed
+   silver, with a single restrained accent — brake-caliper red, sampled from the
+   featured car's calipers. Two typefaces: Saira Condensed (technical display) +
+   Inter (text).
    ========================================================================== */
 
 /* ---- Fonts (self-hosted; CSP font-src 'self') ---- */
@@ -11,40 +13,44 @@
   src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Archivo'; font-style: normal; font-weight: 100 900; font-display: swap;
-  src: url('/fonts/archivo.woff2') format('woff2');
+  font-family: 'Saira Condensed'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('/fonts/saira-cond-500.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'ArchivoWide'; font-style: normal; font-weight: 400 700; font-display: swap;
-  font-stretch: 100% 125%;
-  src: url('/fonts/archivo-wdth.woff2') format('woff2');
+  font-family: 'Saira Condensed'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('/fonts/saira-cond-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Saira Condensed'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('/fonts/saira-cond-700.woff2') format('woff2');
 }
 
 /* ---- Tokens ---- */
 :root {
-  --ink: #15161a;          /* text on light */
-  --ink-soft: #55565c;
-  --paper: #f3efe8;        /* warm paper base */
-  --paper-2: #e9e3d8;
-  --line: #d8d1c4;         /* hairlines on light */
-  --night: #0c0d10;        /* cinematic dark base */
-  --night-2: #16181d;      /* dark panel */
-  --night-line: #2a2d34;
-  --mist: #a7abb4;         /* muted text on dark */
-  --cloud: #f5f6f8;        /* text on dark */
+  --ink: #16181c;          /* near-black text on light */
+  --ink-soft: #565b63;
+  --paper: #ffffff;        /* clean neutral white base */
+  --paper-2: #eef0f2;      /* brushed-silver panel on light */
+  --line: #dfe2e6;         /* hairlines on light */
+  --night: #101316;        /* cool graphite base (dark sections) */
+  --night-2: #181c21;      /* raised graphite panel */
+  --night-line: #2b3139;   /* hairlines on dark */
+  --mist: #9aa2ac;         /* muted text on dark */
+  --silver: #c3c9d0;       /* brushed silver detail on dark */
+  --cloud: #f4f6f8;        /* text on dark */
 
-  --accent: #c6822e;       /* bronze/amber, sampled from the hero car */
-  --accent-bright: #e0a14b;
-  --accent-ink: #1a1205;
+  --accent: #d5202a;       /* brake-caliper red */
+  --accent-bright: #ec3b44;
+  --accent-ink: #2a0608;
 
   --font: 'Inter', system-ui, -apple-system, sans-serif;
-  --display: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
-  --wide: 'ArchivoWide', 'Archivo', system-ui, sans-serif;
+  --display: 'Saira Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --wide: 'Saira Condensed', 'Arial Narrow', system-ui, sans-serif;
 
-  --maxw: 1240px;
+  --maxw: 1280px;
   --gut: clamp(1.1rem, 4vw, 2.5rem);
-  --radius: 3px;           /* restrained; not pill-rounded */
-  --shadow: 0 1px 2px rgba(15,16,20,.06), 0 12px 30px -18px rgba(15,16,20,.28);
+  --radius: 2px;           /* crisp; straight edges, not pill-rounded */
+  --shadow: 0 1px 2px rgba(16,19,22,.06), 0 16px 40px -24px rgba(16,19,22,.35);
 }
 
 /* ---- Reset ---- */
@@ -68,7 +74,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; line-height: 1.02; letter-spacing: -0.005em; text-wrap: balance; }
 
 /* Base icon size — contextual rules override with explicit px. Without this,
    an un-sized inline SVG expands to fill its container. */
@@ -124,9 +130,9 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
    Header / nav
    ========================================================================== */
 .site-header {
-  position: absolute; inset: 0 0 auto 0; z-index: 40;
-  transition: background .3s ease, border-color .3s ease;
-  border-bottom: 1px solid transparent;
+  position: sticky; top: 0; z-index: 40;
+  background: var(--night); border-bottom: 1px solid var(--night-line);
+  transition: background .3s ease, box-shadow .3s ease;
 }
 .site-header .bar { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .brand { display: inline-flex; align-items: baseline; gap: .5rem; color: var(--cloud); }
@@ -140,12 +146,9 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
 .nav-toggle, .nav-close { display: inline-flex; color: var(--cloud); }
 .nav-toggle .icon, .nav-close .icon { width: 26px; height: 26px; }
 
-/* solid state (scrolled, or non-dark pages) */
-.site-header.solid { position: fixed; background: rgba(12,13,16,.92); backdrop-filter: blur(10px); border-bottom-color: var(--night-line); }
-body.has-fixed-header { padding-top: 0; }
-
-/* pages that are not the cinematic home get a solid header from the start */
-.site-header.pinned { position: sticky; top: 0; background: rgba(12,13,16,.95); border-bottom-color: var(--night-line); }
+/* subtle lift once scrolled */
+.site-header.solid { background: rgba(16,19,22,.94); backdrop-filter: blur(10px); box-shadow: 0 12px 30px -22px rgba(0,0,0,.9); }
+.site-header.pinned { background: var(--night); }
 
 @media (max-width: 859px) {
   .main-nav {
@@ -165,30 +168,34 @@ body.has-fixed-header { padding-top: 0; }
 /* ============================================================================
    Hero
    ========================================================================== */
-.hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; color: var(--cloud); background: var(--night); overflow: hidden; }
-.hero-media { position: absolute; inset: 0; z-index: 0; }
-.hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 70% center; }
-.hero-media::after {
-  content: ''; position: absolute; inset: 0;
-  background:
-    linear-gradient(90deg, rgba(8,9,11,.92) 0%, rgba(8,9,11,.62) 42%, rgba(8,9,11,.15) 72%, rgba(8,9,11,.4) 100%),
-    linear-gradient(0deg, rgba(8,9,11,.85) 0%, rgba(8,9,11,0) 45%);
-}
-/* oversized ghost wordmark — layered depth behind the headline */
-.hero-ghost {
-  position: absolute; z-index: 1; left: calc(var(--gut) - .06em); bottom: 34%;
-  font-family: var(--wide); font-stretch: 125%; font-weight: 700;
-  font-size: clamp(5rem, 26vw, 20rem); line-height: .8; letter-spacing: -.01em;
-  color: transparent; -webkit-text-stroke: 1px rgba(245,246,248,.10); pointer-events: none;
-  white-space: nowrap;
-}
-.hero .container { position: relative; z-index: 2; padding-bottom: clamp(2.5rem, 6vh, 5rem); padding-top: 96px; width: 100%; }
-.hero h1 { font-size: clamp(2.6rem, 8vw, 6rem); margin: .4rem 0 0; }
-.hero h1 .sub { display: block; font-family: var(--wide); font-stretch: 110%; font-weight: 600; font-size: clamp(.9rem,2.4vw,1.25rem); letter-spacing: .2em; text-transform: uppercase; color: var(--accent-bright); margin-top: .8rem; }
-.hero .lead { color: var(--mist); margin-top: 1.1rem; }
-.hero .cta-row { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.6rem; }
-.hero .statline { margin-top: 2.2rem; max-width: 680px; }
-.scroll-hint { position: absolute; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 2; color: var(--mist); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+/* Asymmetric editorial hero: type on graphite (left), a bright, well-lit car
+   panel (right). An oversized identifier sits behind the car for depth; the car
+   is never drowned in a dark overlay. */
+.hero { position: relative; color: var(--cloud); background: var(--night); overflow: hidden; }
+.hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr; gap: clamp(1.4rem, 4vw, 3rem); align-items: center;
+  padding-top: clamp(1.6rem, 4vh, 3rem); padding-bottom: clamp(2rem, 6vh, 4rem); min-height: calc(100svh - 72px); }
+@media (min-width: 900px) { .hero-grid { grid-template-columns: 1.02fr 1.1fr; } }
+.hero-copy { position: relative; z-index: 3; }
+.hero-title { font-size: clamp(3rem, 9vw, 7rem); line-height: .92; margin: .5rem 0 0; text-transform: uppercase; letter-spacing: -.01em; }
+.hero-sub { color: var(--silver); margin-top: 1.1rem; font-size: clamp(1rem, 1.5vw, 1.18rem); max-width: 42ch; }
+.hero .cta-row { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.7rem; }
+.hero-claims { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: .55rem; max-width: 44ch; }
+.hero-claims li { display: flex; align-items: baseline; gap: .7rem; font-size: .92rem; color: var(--cloud); }
+.hero-claims li::before { content: ''; flex: none; width: 7px; height: 7px; margin-top: .15rem; background: var(--accent); transform: rotate(45deg); }
+.hero-claims .seq { font-family: var(--display); font-variant-numeric: tabular-nums; color: var(--mist); font-size: .8rem; letter-spacing: .1em; }
+.hero-shot { position: relative; z-index: 2; border-radius: var(--radius); overflow: hidden; background: var(--night-2);
+  aspect-ratio: 4/5; max-height: 76svh; box-shadow: 0 40px 80px -40px rgba(0,0,0,.7); }
+@media (min-width: 900px) { .hero-shot { aspect-ratio: auto; height: min(74svh, 640px); } }
+.hero-shot img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.hero-shot::after { content: ''; position: absolute; inset: auto 0 0 0; height: 38%; background: linear-gradient(0deg, rgba(10,12,14,.55), transparent); pointer-events: none; }
+.hero-shot figcaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: .9rem 1.1rem; font-size: .74rem; letter-spacing: .03em; color: var(--silver); display: flex; justify-content: space-between; gap: 1rem; }
+.hero-shot .vref { font-family: var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-bright); }
+/* oversized identifier behind the car (layered depth) */
+.hero-ghost { position: absolute; z-index: 1; right: -.04em; top: 50%; transform: translateY(-50%);
+  font-family: var(--display); font-weight: 700; font-size: clamp(8rem, 34vw, 30rem); line-height: .78; letter-spacing: -.02em;
+  color: transparent; -webkit-text-stroke: 1px rgba(195,201,208,.09); pointer-events: none; white-space: nowrap; text-transform: uppercase; }
+@media (max-width: 899px) { .hero-ghost { display: none; } }
+.scroll-hint { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 3; color: var(--mist); font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
 .scroll-hint .icon { width: 18px; height: 18px; animation: bob 2s ease-in-out infinite; }
 @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
 @media (prefers-reduced-motion: reduce) { .scroll-hint .icon { animation: none; } }
@@ -391,7 +398,7 @@ section { position: relative; }
   width: 100%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
   padding: .7rem .8rem; font-size: .95rem;
 }
-.input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(198,130,46,.15); }
+.input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(213,32,42,.15); }
 .form-row { margin-bottom: .9rem; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .errors { background: #fdecea; border: 1px solid #f5c6c0; color: #8a2a1e; border-radius: var(--radius); padding: .8rem 1rem; margin-bottom: 1rem; font-size: .9rem; }
@@ -473,13 +480,68 @@ section { position: relative; }
 .admin .form-actions { display: flex; gap: .8rem; align-items: center; margin-top: 1.2rem; }
 
 /* ============================================================================
+   Home — performance numbers (the "reveal" beat of the campaign film)
+   ========================================================================== */
+.perf { background: var(--night); color: var(--cloud); }
+.perf .inner { display: grid; gap: clamp(1.6rem, 4vw, 3rem); grid-template-columns: 1fr; align-items: center; }
+@media (min-width: 900px) { .perf .inner { grid-template-columns: .9fr 1.1fr; } }
+.perf-figure { border-radius: var(--radius); overflow: hidden; aspect-ratio: 16/11; background: var(--night-2); }
+.perf-figure img { width: 100%; height: 100%; object-fit: cover; }
+.perf-nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border-top: 1px solid var(--night-line); border-left: 1px solid var(--night-line); }
+.perf-nums .cell { padding: 1.1rem 1.1rem 1.2rem; border-bottom: 1px solid var(--night-line); border-right: 1px solid var(--night-line); }
+.perf-nums .v { font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: .9; color: var(--cloud); font-variant-numeric: tabular-nums; }
+.perf-nums .v .u { font-size: .42em; color: var(--silver); margin-left: .25em; letter-spacing: .02em; }
+.perf-nums .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .14em; color: var(--mist); margin-top: .5rem; }
+.perf-nums .cell.accent .v { color: var(--accent-bright); }
+
+/* ============================================================================
+   Home — engineering story: one dominant image + two offset details
+   ========================================================================== */
+.eng-grid { display: grid; gap: clamp(.8rem, 2vw, 1.3rem); grid-template-columns: 1fr; }
+@media (min-width: 820px) { .eng-grid { grid-template-columns: 1.55fr .95fr; grid-template-rows: auto auto; } }
+.eng-fig { position: relative; border-radius: var(--radius); overflow: hidden; background: var(--night-2); }
+.eng-fig img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s ease; }
+.eng-fig:hover img { transform: scale(1.03); }
+.eng-fig figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.1rem 1.1rem .9rem; background: linear-gradient(0deg, rgba(10,12,14,.82), transparent); color: var(--cloud); }
+.eng-fig .cap-k { font-family: var(--display); text-transform: uppercase; letter-spacing: .14em; font-size: .68rem; color: var(--accent-bright); }
+.eng-fig .cap-t { font-size: .9rem; color: var(--silver); margin-top: .15rem; }
+.eng-main { aspect-ratio: 4/3; }
+@media (min-width: 820px) { .eng-main { grid-row: span 2; aspect-ratio: auto; } }
+.eng-detail { aspect-ratio: 16/10; }
+@media (min-width: 820px) { .eng-detail.offset { margin-top: clamp(.8rem, 2vw, 1.3rem); } }
+
+/* ============================================================================
+   Home — showroom intro + category entry points
+   ========================================================================== */
+.cats { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
+.cat { display: inline-flex; align-items: baseline; gap: .6rem; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 100px; font-size: .9rem; font-weight: 500; color: var(--ink); transition: border-color .18s ease, background .18s ease; }
+.band.dark .cat, .band.ink .cat { border-color: var(--night-line); color: var(--cloud); }
+.cat:hover { border-color: var(--accent); }
+.cat .n { font-family: var(--display); font-variant-numeric: tabular-nums; color: var(--accent); font-size: .85rem; }
+.showroom-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: clamp(1.4rem, 3.5vh, 2.4rem); }
+.showroom-head .sec-head { margin-bottom: 0; }
+
+/* admin success flash */
+.admin .flash { display: flex; align-items: center; gap: .5rem; border-radius: 6px; padding: .7rem 1rem; margin-bottom: 1rem; font-size: .9rem; }
+.admin .flash.ok { background: #e7f6ec; color: #1c7a43; border: 1px solid #bfe6cd; }
+.admin .flash .icon { width: 18px; height: 18px; }
+.admin .u-mb { margin-bottom: 1rem; }
+
+/* ============================================================================
    Scroll reveal — enhancement only (hidden only when JS is present)
    ========================================================================== */
-html.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+html.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; will-change: opacity, transform; }
 html.js .reveal.in { opacity: 1; transform: none; }
-html.js .reveal.d1 { transition-delay: .08s; }
-html.js .reveal.d2 { transition-delay: .16s; }
-html.js .reveal.d3 { transition-delay: .24s; }
+html.js .reveal.d1 { transition-delay: .07s; }
+html.js .reveal.d2 { transition-delay: .14s; }
+html.js .reveal.d3 { transition-delay: .21s; }
+html.js .reveal.d4 { transition-delay: .28s; }
+/* signature "wipe into the showroom" — a crisp slide from the side */
+html.js .reveal.wipe { transform: translateX(-28px); }
+html.js .reveal.wipe.in { transform: none; }
+/* reduced motion, or the no-JS/safety fallback, show everything at rest */
+html.js .reveal.show-all, html.js .reveal.show-all.d1, html.js .reveal.show-all.d2,
+html.js .reveal.show-all.d3, html.js .reveal.show-all.d4 { opacity: 1; transform: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   html.js .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }

@@ -119,6 +119,51 @@ Subtle, purposeful scroll reveals, gentle parallax, image masking, typographic m
 legible and usable with **JavaScript disabled** — animate from a visible resting state
 (enhance), don't hide content until JS runs. Optimise images, lazy-load below the fold.
 
+## Mandatory lessons (learned from real revisions — do not skip)
+
+These were added after a build looked polished but still wrong. They are not optional.
+
+1. **Understand what the business actually sells before choosing a style.** A hero
+   campaign is not the whole brand or catalogue. A multi-brand dealership running a
+   Porsche campaign this month is still a multi-brand dealership — the nav, About,
+   footer, metadata and inventory must represent the *whole* business, and the featured
+   item must be swappable (ideally from the admin) without redesigning the site. Ask
+   "what does this company sell, to whom?" and design for that, not for the one photo.
+2. **Choose an industry-specific art direction from real imagery, subject, customer and
+   intended emotion.** "Premium" does **not** mean black/gold/cream, and no single
+   palette is reused across projects. Derive the direction from *this* subject: a
+   track car suggests graphite + brushed metal + a brake-caliper accent; a beach resort
+   suggests something entirely different. If two of your sites share a palette, you
+   defaulted.
+3. **Design an explicit visual hierarchy and page rhythm before writing components.**
+   Decide the sequence of scenes and what each is for. Avoid a page of equal-size
+   panels. Cards are for *browsing a set* (inventory, listings) — they are not a
+   layout default for editorial sections. One dominant image + two offset details beats
+   three identical rectangles.
+4. **Select and verify imagery before building hero layouts.** Confirm each photo truly
+   shows the model/subject (and generation/year) you label it with — view it, don't
+   trust the filename. Keep a property's or vehicle's gallery internally consistent
+   (same car, same building). Record usage rights (e.g. Pexels licence) in the footer.
+5. **Define one primary conversion action, distinct from the editorial story, and build
+   navigation for the whole business.** The film can be cinematic, but the single CTA
+   ("Book a viewing", "Enquire about this car") must always be findable, and the nav
+   must expose the catalogue, not just the campaign.
+6. **Animation is an enhancement, never a dependency for content visibility.** Every
+   animation needs (a) a job — reveal information or convey motion, not decorate; (b) a
+   graceful fallback so content is fully visible if JS fails or on a full-page capture;
+   (c) a `prefers-reduced-motion` path. Reveal anything already in the viewport
+   immediately, and add a short safety timeout that un-hides everything — fast scrolling
+   must never show empty blocks.
+7. **Run a mandatory visual critique loop.** Render early; capture full-page *and*
+   viewport screenshots at 390px / tablet / 1440px; **look at them** and name concrete
+   failures ("banner overlaps nav", "car buried in overlay", "three identical panels");
+   fix; re-render. Code building and tests passing is **not** approval. Judge the first
+   five seconds against the brief.
+8. **Separate reusable principles from a project's specific styling.** This file holds
+   the method. Colours, fonts and compositions belong to each project. Starting a new
+   site = deriving a new visual direction from scratch, never copying the last one's
+   tokens.
+
 ## Honesty constraints (non-negotiable)
 - Don't reproduce another brand's actual site, logo, text, or images.
 - Don't misrepresent stock/generated imagery as the client's real inventory, nor imply

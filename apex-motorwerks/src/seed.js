@@ -1,7 +1,9 @@
-// Seed data for the demonstration. All vehicles are SAMPLE inventory, not a real
-// dealer's stock. Photography is illustrative licensed stock (Pexels licence).
-// Technical specification for the 911 GT3 RS is taken from Porsche AG public data
-// for the 992.1 generation; prices are shown "on application" rather than invented.
+// Seed data for the demonstration. Every vehicle below is SAMPLE inventory, not a
+// real dealer's stock, and each photograph is illustrative licensed stock (Pexels
+// licence) chosen to match the make, model and generation it is labelled with.
+// Prices are shown "on application" rather than invented. Technical figures are
+// representative published manufacturer data for the stated model and trim; the
+// 911 GT3 RS specification is taken from Porsche AG public data (992.1 generation).
 const { hashPassword } = require('./db');
 
 const img = (name) => `/img/${name}-lg.jpg`;
@@ -28,80 +30,104 @@ const GT3RS_SPECS = JSON.stringify([
 
 const VEHICLES = [
   {
-    ref: 'APX-901', make: 'Porsche', model: '911 GT3 RS', variant: 'Weissach Package', year: 2024,
-    price: 0, currency: 'USD', mileage_km: 1200, body: 'coupe', transmission: 'pdk', drivetrain: 'rwd',
+    ref: 'APX-901', make: 'Porsche', model: '911 GT3 RS', variant: 'Weissach Package', year: 2023,
+    price: 0, currency: 'USD', mileage_km: 3400, body: 'coupe', transmission: 'pdk', drivetrain: 'rwd',
     fuel: 'petrol', power_ps: 525, accel: '3.2 s', top_speed: 296,
-    exterior: 'Ice Grey Metallic', interior: 'Black leather / Race-Tex, Guards Red stitching',
-    description: 'The 992-generation 911 GT3 RS is Porsche’s most track-focused road car: a 4.0-litre naturally aspirated flat-six revving to 9,000 rpm, a DRS-equipped rear wing, and cooling and aerodynamics derived directly from motorsport. This example is specified with the Weissach Package and is presented as a sample listing for this demonstration.',
+    exterior: 'White with red centre-lock wheels', interior: 'Black Race-Tex, red stitching',
+    description: 'The 992-generation 911 GT3 RS is Porsche’s most track-focused road car: a 4.0-litre naturally aspirated flat-six revving to 9,000 rpm, a DRS-equipped rear wing, and cooling and aerodynamics taken directly from motorsport. Presented here as a sample listing for this demonstration.',
     highlights: [
       '4.0-litre naturally aspirated flat-six, 9,000 rpm redline',
-      'DRS active rear wing with 860 kg of downforce at 285 km/h',
-      'Weissach Package: carbon roof, anti-roll bars and shift paddles',
+      'DRS active rear wing, up to 860 kg of downforce',
+      'Weissach Package: carbon roof, anti-roll bars and paddles',
       'Centre-lock forged magnesium wheels',
     ].join('\n'),
     specs: GT3RS_SPECS,
-    image_url: img('gt3rs-hero'),
-    gallery: ['gt3rs-showroom', 'aero-wing', 'cockpit', 'headlight', 'louvre', 'desert-rear'].map(img).join('\n'),
+    image_url: img('gt3rs-showroom'),
+    gallery: ['aero-wing', 'cockpit', 'headlight', 'louvre'].map(img).join('\n'),
     status: 'available', featured: 1,
   },
   {
-    ref: 'APX-902', make: 'Porsche', model: '911 GT3', variant: '', year: 2023,
+    ref: 'APX-902', make: 'Porsche', model: '911 GT3', variant: '', year: 2022,
     price: 0, currency: 'USD', mileage_km: 8500, body: 'coupe', transmission: 'pdk', drivetrain: 'rwd',
     fuel: 'petrol', power_ps: 510, accel: '3.4 s', top_speed: 318,
     exterior: 'Shark Blue', interior: 'Black Race-Tex',
-    description: 'A 992 911 GT3 finished in Shark Blue with the full bucket-seat specification. Sample listing shown for demonstration.',
-    highlights: ['Swan-neck rear wing', 'Front axle lift', 'Clubsport package'].join('\n'),
+    description: 'A 992 911 GT3 finished in Shark Blue with the full bucket-seat specification — the road-and-track 911 before the harder-edged RS. Sample listing shown for demonstration.',
+    highlights: ['Swan-neck rear wing', 'Front-axle lift', 'Clubsport package'].join('\n'),
     specs: '',
     image_url: img('front-blue'),
-    gallery: ['track-heritage'].map(img).join('\n'),
+    gallery: ['coast-blue', 'rear-blue'].map(img).join('\n'),
     status: 'available', featured: 0,
   },
   {
-    ref: 'APX-903', make: 'Porsche', model: '911 Carrera 4 GTS', variant: '', year: 2023,
-    price: 0, currency: 'USD', mileage_km: 12000, body: 'coupe', transmission: 'pdk', drivetrain: 'awd',
-    fuel: 'petrol', power_ps: 480, accel: '3.3 s', top_speed: 311,
-    exterior: 'Gentian Blue Metallic', interior: 'Black / Bordeaux two-tone',
-    description: 'All-wheel-drive 911 Carrera 4 GTS — the everyday 911 for drivers who want pace without compromise. Sample listing shown for demonstration.',
-    highlights: ['Sport exhaust', 'Sport Chrono package', 'Rear-axle steering'].join('\n'),
+    ref: 'APX-903', make: 'Mercedes-Benz', model: 'GLE 450', variant: '4MATIC Coupé', year: 2022,
+    price: 0, currency: 'USD', mileage_km: 36000, body: 'suv', transmission: 'automatic', drivetrain: 'awd',
+    fuel: 'petrol', power_ps: 367, accel: '', top_speed: null,
+    exterior: 'Selenite Grey Metallic', interior: 'Black MB-Tex / leather',
+    description: 'A GLE 450 4MATIC in the sloping Coupé body, with the 3.0-litre inline-six and EQ Boost mild-hybrid system — a comfortable, quick family SUV. Sample listing shown for demonstration.',
+    highlights: ['3.0-litre inline-six with EQ Boost mild hybrid', '4MATIC all-wheel drive', '9-speed automatic'].join('\n'),
     specs: '',
-    image_url: img('coast-blue'),
-    gallery: ['rear-blue'].map(img).join('\n'),
-    status: 'available', featured: 0,
-  },
-  {
-    ref: 'APX-904', make: 'Porsche', model: '911 GT3 Cup', variant: 'Type 992', year: 2022,
-    price: 0, currency: 'USD', mileage_km: null, body: 'coupe', transmission: 'pdk', drivetrain: 'rwd',
-    fuel: 'petrol', power_ps: 510, accel: '', top_speed: null,
-    exterior: 'Grand Prix White', interior: 'FIA roll cage, single race seat',
-    description: 'A one-make racing 911 GT3 Cup, eligible for Porsche Carrera Cup competition. Track use only. Sample listing shown for demonstration.',
-    highlights: ['FIA-homologated safety cage', 'Racing ABS and traction control', 'Sadev sequential gearbox'].join('\n'),
-    specs: '',
-    image_url: img('track-cup'),
-    gallery: ['track-heritage'].map(img).join('\n'),
+    image_url: img('gle'),
+    gallery: '',
     status: 'reserved', featured: 0,
   },
   {
-    ref: 'APX-905', make: 'Porsche', model: '911 GT3 RS', variant: '', year: 2023,
-    price: 0, currency: 'USD', mileage_km: 3400, body: 'coupe', transmission: 'pdk', drivetrain: 'rwd',
-    fuel: 'petrol', power_ps: 525, accel: '3.2 s', top_speed: 296,
-    exterior: 'White with red centre-locks', interior: 'Black Race-Tex',
-    description: 'A second 992 911 GT3 RS in a classic white-over-black specification with red centre-lock wheels. Sample listing shown for demonstration.',
-    highlights: ['DRS active aerodynamics', 'Carbon-ceramic brakes', 'Lightweight glass'].join('\n'),
+    ref: 'APX-904', make: 'Mercedes-Benz', model: 'C 300', variant: 'AMG Line', year: 2022,
+    price: 0, currency: 'USD', mileage_km: 28000, body: 'sedan', transmission: 'automatic', drivetrain: 'rwd',
+    fuel: 'petrol', power_ps: 258, accel: '6.0 s', top_speed: 250,
+    exterior: 'Selenite Grey Metallic', interior: 'Black ARTICO leather',
+    description: 'The W206 C-Class saloon in AMG Line trim: a 2.0-litre turbo four with mild-hybrid assistance, rear-wheel drive and the current Mercedes interior. Sample listing shown for demonstration.',
+    highlights: ['2.0-litre turbo with mild-hybrid assist', '9G-TRONIC automatic', 'AMG Line exterior and wheels'].join('\n'),
     specs: '',
-    image_url: img('gt3rs-showroom'),
-    gallery: ['aero-wing', 'louvre'].map(img).join('\n'),
+    image_url: img('cclass'),
+    gallery: '',
     status: 'available', featured: 0,
   },
   {
-    ref: 'APX-906', make: 'Porsche', model: '911 GT3', variant: 'Touring Package', year: 2021,
-    price: 0, currency: 'USD', mileage_km: 15000, body: 'coupe', transmission: 'manual', drivetrain: 'rwd',
-    fuel: 'petrol', power_ps: 510, accel: '3.9 s', top_speed: 320,
-    exterior: 'Chalk', interior: 'Black leather',
-    description: 'The understated 911 GT3 with the Touring Package and a six-speed manual gearbox — the purist’s choice. Sample listing shown for demonstration.',
-    highlights: ['Six-speed manual', 'Deleted rear wing (Touring)', 'Full bucket seats'].join('\n'),
+    ref: 'APX-905', make: 'Toyota', model: 'RAV4', variant: '2.0 VVT-i AWD', year: 2021,
+    price: 0, currency: 'USD', mileage_km: 32000, body: 'suv', transmission: 'cvt', drivetrain: 'awd',
+    fuel: 'petrol', power_ps: 173, accel: '', top_speed: null,
+    exterior: 'Grey Metallic', interior: 'Black cloth / leather',
+    description: 'A fifth-generation RAV4 with the 2.0-litre petrol engine and all-wheel drive — the practical, dependable family SUV. Sample listing shown for demonstration.',
+    highlights: ['2.0-litre Valvematic petrol', 'All-wheel drive', 'Toyota Safety Sense'].join('\n'),
     specs: '',
-    image_url: img('desert-rear'),
-    gallery: ['louvre'].map(img).join('\n'),
+    image_url: img('rav4'),
+    gallery: '',
+    status: 'available', featured: 0,
+  },
+  {
+    ref: 'APX-906', make: 'Jeep', model: 'Wrangler', variant: 'Rubicon', year: 2021,
+    price: 0, currency: 'USD', mileage_km: 41000, body: 'suv', transmission: 'automatic', drivetrain: '4wd',
+    fuel: 'petrol', power_ps: 285, accel: '', top_speed: null,
+    exterior: 'Bright White', interior: 'Black leather',
+    description: 'A JL-generation Wrangler Rubicon with the 3.6-litre Pentastar V6 and the serious off-road hardware — locking differentials and a disconnecting sway bar. Sample listing shown for demonstration.',
+    highlights: ['3.6-litre Pentastar V6', 'Part-time 4x4 with low range', 'Rubicon locking differentials'].join('\n'),
+    specs: '',
+    image_url: img('wrangler'),
+    gallery: '',
+    status: 'available', featured: 0,
+  },
+  {
+    ref: 'APX-907', make: 'Toyota', model: 'Land Cruiser', variant: '80 Series VX', year: 1995,
+    price: 0, currency: 'USD', mileage_km: 185000, body: 'suv', transmission: 'automatic', drivetrain: '4wd',
+    fuel: 'petrol', power_ps: 215, accel: '', top_speed: null,
+    exterior: 'Dark Green', interior: 'Beige cloth',
+    description: 'A classic 80 Series Land Cruiser with the 4.5-litre 1FZ-FE straight-six and permanent four-wheel drive — the rugged, go-anywhere Toyota that keeps going. A well-used sample listing shown for demonstration.',
+    highlights: ['4.5-litre 1FZ-FE straight-six', 'Permanent four-wheel drive', 'Legendary 80 Series durability'].join('\n'),
+    specs: '',
+    image_url: img('landcruiser'),
+    gallery: '',
+    status: 'available', featured: 0,
+  },
+  {
+    ref: 'APX-908', make: 'Toyota', model: 'Corolla', variant: '1.8 VVT-i', year: 2012,
+    price: 0, currency: 'USD', mileage_km: 98000, body: 'sedan', transmission: 'automatic', drivetrain: 'fwd',
+    fuel: 'petrol', power_ps: 132, accel: '', top_speed: null,
+    exterior: 'Pearl White', interior: 'Grey cloth',
+    description: 'A tidy, economical Corolla saloon with the 1.8-litre petrol engine — the sensible first car or daily runabout that holds its value. A used sample listing shown for demonstration.',
+    highlights: ['1.8-litre VVT-i petrol', 'Low running costs', 'Easy to service and insure'].join('\n'),
+    specs: '',
+    image_url: img('corolla'),
+    gallery: '',
     status: 'available', featured: 0,
   },
 ];
@@ -125,8 +151,23 @@ function seed(db, { adminUser = 'admin', adminPassword = 'admin123' } = {}) {
     db.prepare(`INSERT INTO enquiries (vehicle_id, name, phone, email, message, source, status, next_follow_up)
       VALUES (?, 'Daniel Mensah', '+233 20 000 0000', '', 'Is the GT3 RS still available to view this week?', 'whatsapp', 'new', date('now'))`).run(vid);
     db.prepare(`INSERT INTO enquiries (vehicle_id, name, phone, email, message, source, status, next_follow_up)
-      VALUES (?, 'A. Owusu', '', 'buyer@example.com', 'Interested in the Carrera 4 GTS — can you send the service history?', 'website', 'contacted', date('now','+2 day'))`)
-      .run(db.prepare("SELECT id FROM vehicles WHERE ref = 'APX-903'").get().id);
+      VALUES (?, 'A. Owusu', '', 'buyer@example.com', 'Looking for a family RAV4 — can you send the service history?', 'website', 'contacted', date('now','+2 day'))`)
+      .run(db.prepare("SELECT id FROM vehicles WHERE ref = 'APX-905'").get().id);
+  }
+
+  // Seed the flagship campaign (the GT3 RS) once, if not already configured.
+  const campaignCount = db.prepare('SELECT COUNT(*) AS n FROM campaign').get().n;
+  if (campaignCount === 0) {
+    const flagship = db.prepare("SELECT id FROM vehicles WHERE ref = 'APX-901'").get();
+    db.prepare(`INSERT INTO campaign (id, vehicle_id, eyebrow, headline, subhead, cta_label, claims, hero_image)
+      VALUES (1, ?, ?, ?, ?, ?, ?, '')`).run(
+      flagship ? flagship.id : null,
+      'This month at Apex Motorwerks',
+      '911 GT3 RS',
+      'The sharpest car on our floor right now — a track-bred 911 you can still drive home. Book a viewing in Accra.',
+      'Explore the featured GT3 RS',
+      ['4.0-litre naturally aspirated flat-six', '9,000 rpm redline', 'Up to 860 kg of downforce'].join('\n'),
+    );
   }
 }
 

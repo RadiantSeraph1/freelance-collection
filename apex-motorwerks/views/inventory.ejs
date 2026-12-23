@@ -1,13 +1,13 @@
 <%- include('partials/head', { navKey: 'inventory' }) %>
 <%
-  const active = f.q || f.body || f.drivetrain || f.transmission || f.sort !== 'newest';
+  const active = f.q || f.make || f.body || f.transmission || f.sort !== 'newest';
   const sel = (a, b) => (a === b ? 'selected' : '');
 %>
 <section class="page-head">
   <div class="container">
     <div class="crumb"><a href="/">Home</a><%- icon('chevron-right') %> Inventory</div>
     <h1>The inventory</h1>
-    <p>Every car we have for sale, plus sample track machinery. All examples are demonstration listings — prices are shown on application.</p>
+    <p>Every car we have for sale, across every brand. All examples are demonstration listings — prices are shown on application.</p>
   </div>
 </section>
 
@@ -16,17 +16,17 @@
     <input type="checkbox" id="filter-open" class="filter-cb" aria-hidden="true">
     <label class="filter-open-btn" for="filter-open"><%- icon('sliders-horizontal') %> Filters</label>
     <form class="filter-form" method="get" action="/inventory">
-      <div class="field"><input type="search" name="q" placeholder="Search model, spec or ref…" value="<%= f.q %>" aria-label="Search"></div>
+      <div class="field"><input type="search" name="q" placeholder="Search make, model or ref…" value="<%= f.q %>" aria-label="Search"></div>
+      <div class="field sel">
+        <select name="make" aria-label="Make">
+          <option value="">All makes</option>
+          <% makes.forEach(function (m) { %><option value="<%= m %>" <%= sel(f.make, m) %>><%= m %></option><% }); %>
+        </select>
+      </div>
       <div class="field sel">
         <select name="body" aria-label="Body style">
           <option value="">All body styles</option>
           <% BODIES.forEach(function (b) { %><option value="<%= b %>" <%= sel(f.body, b) %>><%= label(b) %></option><% }); %>
-        </select>
-      </div>
-      <div class="field sel">
-        <select name="drivetrain" aria-label="Drivetrain">
-          <option value="">All drivetrains</option>
-          <% DRIVETRAINS.forEach(function (d) { %><option value="<%= d %>" <%= sel(f.drivetrain, d) %>><%= label(d) %></option><% }); %>
         </select>
       </div>
       <div class="field sel">

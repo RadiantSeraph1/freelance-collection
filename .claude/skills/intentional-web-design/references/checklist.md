@@ -51,8 +51,18 @@ generic-template tells you stopped noticing. Fix anything that fails, then re-ch
 ## G. Motion & performance
 - [ ] `prefers-reduced-motion` fully respected (no essential motion).
 - [ ] Page is complete and legible with JavaScript disabled (content not hidden until JS).
+- [ ] Anything already in the viewport reveals immediately; a safety timeout un-hides
+      everything so fast scrolling / a full-page capture never shows empty blocks.
+- [ ] Each animation has a real job (reveal info or convey motion), not decoration.
 - [ ] No scroll hijacking; native scrolling preserved.
 - [ ] Fonts preloaded; images optimised; nothing jarring on load.
+
+## G2. Business fit (not just aesthetics)
+- [ ] The nav, About, footer and metadata represent the whole business — not only the
+      hero campaign / featured item.
+- [ ] The featured item is swappable (ideally from admin) without redesigning the site.
+- [ ] A customer for the *ordinary* products (not the halo product) sees themselves early.
+- [ ] This project's palette/fonts were derived fresh — not copied from a previous site.
 
 ## H. Copy & CTAs
 - [ ] Every button names a specific action (no "Learn more" / "Click here").

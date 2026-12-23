@@ -16,12 +16,11 @@
         <h2 class="h2-sm">Apex Motorwerks</h2>
         <ul class="vd-highlights u-mt">
           <li><%- icon('map-pin') %><span><%= site.address %><br><span class="form-note">By appointment — we’ll confirm the exact address when you book.</span></span></li>
-          <li><%- icon('phone') %><span><a class="textlink" href="tel:<%= site.phone.replace(/[^\d+]/g,'') %>"><%= site.phone %></a></span></li>
-          <li><%- icon('mail') %><span><a class="textlink" href="mailto:<%= site.email %>"><%= site.email %></a></span></li>
-          <li><%- icon('message-circle') %><span><a class="textlink" href="<%= waLink('Hello Apex Motorwerks, I would like to ask about a vehicle.') %>" rel="noopener">Message us on WhatsApp</a></span></li>
+          <li><%- icon('phone') %><span><%= site.phone %> <span class="muted">· demo number, not connected</span></span></li>
+          <li><%- icon('mail') %><span><%= site.email %> <span class="muted">· demo address</span></span></li>
           <li><%- icon('clock') %><span>Mon–Sat, 9:00–18:00</span></li>
         </ul>
-        <p class="form-note u-mt">These contact details are placeholders for the demonstration.</p>
+        <p class="form-note u-mt">Phone, email and WhatsApp are placeholders for this demonstration and are not connected. Use the enquiry form — it is the safe demo flow and is stored in the staff dashboard only.</p>
       </div>
       <div>
         <%- include('partials/enquiry-form', { form: form, errors: errors }) %>

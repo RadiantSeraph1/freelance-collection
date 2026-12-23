@@ -28,34 +28,81 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
-  /* ---- Scroll reveal ---- */
+  /* ---- Scroll reveal (enhancement; never leaves content hidden) ----
+     Animations only decorate the arrival of content that is already in the DOM.
+     A safety net reveals everything after a short delay, and anything already in
+     (or near) the viewport reveals at once — so fast scrolling and full-page
+     captures never show empty blocks. */
   var reveals = [].slice.call(document.querySelectorAll('.reveal'));
+  var countUps = [];
+  function revealEl(el) {
+    if (el.classList.contains('in')) return;
+    el.classList.add('in');
+    if (el.hasAttribute('data-countup')) countUps.push(el);
+    runCountUps();
+  }
   if (reveals.length) {
     if (reduce || !('IntersectionObserver' in window)) {
-      reveals.forEach(function (el) { el.classList.add('in'); });
+      reveals.forEach(function (el) { el.classList.add('show-all'); });
     } else {
       var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-      reveals.forEach(function (el) { io.observe(el); });
+        entries.forEach(function (en) { if (en.isIntersecting) { revealEl(en.target); io.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px 12% 0px', threshold: 0.05 });
+      reveals.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < (window.innerHeight || 0) * 1.1) { revealEl(el); io.unobserve(el); }
+        else io.observe(el);
+      });
+      // Safety net: if anything is still hidden shortly after load, just show it.
+      window.setTimeout(function () {
+        reveals.forEach(function (el) { if (!el.classList.contains('in')) el.classList.add('show-all'); });
+      }, 1600);
     }
   }
 
-  /* ---- Subtle hero parallax (transform only; disabled for reduced motion) ---- */
-  var heroMedia = document.querySelector('[data-parallax]');
-  if (heroMedia && !reduce) {
+  /* ---- Signature scene: performance numbers count up as they arrive ---- */
+  function runCountUps() {
+    if (reduce) return;
+    countUps.splice(0).forEach(function (el) {
+      var nums = [].slice.call(el.querySelectorAll('[data-n]'));
+      nums.forEach(function (node) {
+        var target = parseFloat(node.getAttribute('data-n'));
+        if (!isFinite(target)) return;
+        var dur = 900, t0 = 0;
+        function step(ts) {
+          if (!t0) t0 = ts;
+          var p = Math.min(1, (ts - t0) / dur);
+          var eased = 1 - Math.pow(1 - p, 3);
+          node.textContent = Math.round(target * eased).toLocaleString('en-US');
+          if (p < 1) window.requestAnimationFrame(step);
+        }
+        window.requestAnimationFrame(step);
+      });
+    });
+  }
+
+  /* ---- Signature scene: layered hero parallax (transform only) ----
+     The car and the oversized identifier move at different rates for depth.
+     Nothing is hidden by this; it only nudges elements already on screen. */
+  var shotImg = document.querySelector('.hero-shot[data-parallax] img');
+  var ghost = document.querySelector('.hero-ghost');
+  if ((shotImg || ghost) && !reduce) {
     var ticking = false;
-    window.addEventListener('scroll', function () {
+    var onPScroll = function () {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(function () {
         var y = window.scrollY;
-        if (y < window.innerHeight) heroMedia.style.transform = 'translate3d(0,' + (y * 0.18) + 'px,0) scale(1.05)';
+        if (y < window.innerHeight * 1.2) {
+          if (shotImg) shotImg.style.transform = 'translate3d(0,' + (y * -0.06) + 'px,0) scale(1.06)';
+          if (ghost) ghost.style.transform = 'translate3d(' + (y * 0.12) + 'px,-50%,0)';
+        }
         ticking = false;
       });
-    }, { passive: true });
+    };
+    if (shotImg) shotImg.style.transform = 'scale(1.06)';
+    onPScroll();
+    window.addEventListener('scroll', onPScroll, { passive: true });
   }
 
   /* ---- Gallery lightbox ---- */

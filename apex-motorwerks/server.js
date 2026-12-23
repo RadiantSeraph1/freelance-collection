@@ -2,7 +2,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const express = require('express');
 const {
-  openDb, verifyPassword, nextRef,
+  openDb, verifyPassword, nextRef, getCampaign,
   BODIES, TRANSMISSIONS, DRIVETRAINS, FUELS, VEHICLE_STATUSES, CURRENCIES,
   SOURCES, ENQUIRY_STATUSES, OPEN_STATUSES,
 } = require('./src/db');
@@ -13,10 +13,10 @@ const multer = require('multer');
 const { storeUploads, ALLOWED, MAX_BYTES, MAX_GALLERY, LOCAL_DIR } = require('./src/uploads');
 
 const LABELS = {
-  coupe: 'Coupé', convertible: 'Convertible', suv: 'SUV', sedan: 'Sedan', wagon: 'Wagon',
-  pdk: 'PDK', manual: 'Manual', automatic: 'Automatic',
-  rwd: 'Rear-wheel drive', awd: 'All-wheel drive',
-  petrol: 'Petrol', hybrid: 'Hybrid', electric: 'Electric',
+  coupe: 'Coupé', convertible: 'Convertible', suv: 'SUV', sedan: 'Saloon', wagon: 'Estate', hatchback: 'Hatchback', pickup: 'Pickup',
+  pdk: 'PDK', manual: 'Manual', automatic: 'Automatic', cvt: 'CVT', dct: 'Dual-clutch',
+  rwd: 'Rear-wheel drive', awd: 'All-wheel drive', fwd: 'Front-wheel drive', '4wd': 'Four-wheel drive',
+  petrol: 'Petrol', hybrid: 'Hybrid', electric: 'Electric', diesel: 'Diesel',
   available: 'Available', reserved: 'Reserved', sold: 'Sold',
   new: 'New', contacted: 'Contacted', viewing: 'Viewing booked', reserved_enq: 'Reserved',
   won: 'Sold – won', lost: 'Closed – lost',
@@ -24,7 +24,7 @@ const LABELS = {
 };
 // Enquiry status "reserved" collides with a vehicle status key, so label it directly.
 const ENQ_LABEL = { new: 'New', contacted: 'Contacted', viewing: 'Viewing booked', reserved: 'Reserved', won: 'Sold – won', lost: 'Closed – lost' };
-const SHORT = { rwd: 'RWD', awd: 'AWD', pdk: 'PDK', manual: 'Manual', automatic: 'Auto' };
+const SHORT = { rwd: 'RWD', awd: 'AWD', fwd: 'FWD', '4wd': '4x4', pdk: 'PDK', manual: 'Manual', automatic: 'Auto', cvt: 'CVT', dct: 'DCT' };
 
 const clean = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const intOrNull = (v) => {
@@ -43,7 +43,7 @@ function createApp(options = {}) {
 
   const site = {
     name: env.SITE_NAME || 'Apex Motorwerks',
-    tagline: env.SITE_TAGLINE || 'Specialist Porsche dealership',
+    tagline: env.SITE_TAGLINE || 'Multi-brand car dealership · Accra',
     phone: env.SITE_PHONE || '+233 00 000 0000',
     email: env.SITE_EMAIL || 'sales@example.com',
     address: env.SITE_ADDRESS || 'Accra, Ghana',
@@ -78,10 +78,13 @@ function createApp(options = {}) {
 
   const vehicleName = (v) => [v.make, v.model, v.variant].filter(Boolean).join(' ');
 
+  const featuredRow = db.prepare('SELECT vehicle_id FROM campaign WHERE id = 1');
+
   app.use((req, res, next) => {
     Object.assign(res.locals, {
       site, LABELS, label: (k) => LABELS[k] || k, enqLabel: (k) => ENQ_LABEL[k] || k, short: (k) => SHORT[k] || LABELS[k] || k,
       session: req.session, path: req.path, navKey: null,
+      featuredId: (featuredRow.get() || {}).vehicle_id || null,
       money: (amount, currency) => (!amount ? 'Price on application'
         : `${currency === 'GHS' ? 'GH₵' : currency === 'EUR' ? '€' : '$'}${Number(amount).toLocaleString('en-US')}`),
       icon, initials, vehicleName,
@@ -113,18 +116,26 @@ function createApp(options = {}) {
   });
 
   app.get('/', (req, res) => {
-    const hero = db.prepare("SELECT * FROM vehicles WHERE ref = 'APX-901'").get()
-      || db.prepare("SELECT * FROM vehicles WHERE featured = 1 ORDER BY id LIMIT 1").get();
+    const campaign = getCampaign(db);
+    const hero = campaign.vehicle;
     const collection = db.prepare("SELECT * FROM vehicles WHERE status != 'sold' AND id != ? ORDER BY featured DESC, created_at DESC, id DESC LIMIT 6")
       .all(hero ? hero.id : 0);
-    res.render('home', { title: `${site.name} — ${site.tagline}`, hero, collection });
+    // Category entry points, built only from categories that actually have stock.
+    const catCount = (body) => db.prepare("SELECT COUNT(*) AS n FROM vehicles WHERE status != 'sold' AND body = ?").get(body).n;
+    const categories = [
+      { key: 'suv', label: 'SUVs & 4x4s', bodies: ['suv', 'pickup'] },
+      { key: 'sedan', label: 'Saloons', bodies: ['sedan', 'wagon', 'hatchback'] },
+      { key: 'coupe', label: 'Performance', bodies: ['coupe', 'convertible'] },
+    ].map((c) => ({ ...c, n: c.bodies.reduce((s, b) => s + catCount(b), 0) })).filter((c) => c.n > 0);
+    res.render('home', { title: `${site.name} — ${site.tagline}`, campaign, hero, collection, categories });
   });
 
   app.get('/inventory', (req, res) => {
+    const makes = db.prepare("SELECT DISTINCT make FROM vehicles WHERE status != 'sold' AND make != '' ORDER BY make").all().map((r) => r.make);
     const f = {
       q: clean(req.query.q, 80),
+      make: oneOf(req.query.make, makes, ''),
       body: oneOf(req.query.body, BODIES, ''),
-      drivetrain: oneOf(req.query.drivetrain, DRIVETRAINS, ''),
       transmission: oneOf(req.query.transmission, TRANSMISSIONS, ''),
       sort: oneOf(req.query.sort, ['newest', 'year_desc', 'year_asc', 'power_desc'], 'newest'),
     };
@@ -132,13 +143,13 @@ function createApp(options = {}) {
     const params = [];
     const add = (sql, ...p) => { where.push(sql); params.push(...p); };
     if (f.q) add('(make LIKE ? OR model LIKE ? OR variant LIKE ? OR ref LIKE ? OR exterior LIKE ?)', ...Array(5).fill(`%${f.q}%`));
+    if (f.make) add('make = ?', f.make);
     if (f.body) add('body = ?', f.body);
-    if (f.drivetrain) add('drivetrain = ?', f.drivetrain);
     if (f.transmission) add('transmission = ?', f.transmission);
     const order = { newest: 'featured DESC, created_at DESC, id DESC', year_desc: 'year DESC', year_asc: 'year ASC', power_desc: 'power_ps DESC' }[f.sort];
     const vehicles = db.prepare(`SELECT * FROM vehicles WHERE ${where.join(' AND ')} ORDER BY ${order}`).all(...params);
     const total = db.prepare("SELECT COUNT(*) AS n FROM vehicles WHERE status != 'sold'").get().n;
-    res.render('inventory', { title: 'Inventory', vehicles, f, total, BODIES, DRIVETRAINS, TRANSMISSIONS });
+    res.render('inventory', { title: 'Inventory', vehicles, f, total, makes, BODIES, TRANSMISSIONS });
   });
 
   const similarTo = (v) => db.prepare(`SELECT * FROM vehicles WHERE status != 'sold' AND id != ?
@@ -248,6 +259,49 @@ function createApp(options = {}) {
     res.render('admin/dashboard', { title: 'Dashboard', stats, bySource, byStatus, due, ENQUIRY_STATUSES });
   });
 
+  // Flagship campaign (drives the home-page hero)
+  admin.get('/campaign', (req, res) => {
+    const row = db.prepare('SELECT * FROM campaign WHERE id = 1').get() || {};
+    const vehicles = db.prepare("SELECT id, ref, make, model, variant, image_url FROM vehicles WHERE status != 'sold' ORDER BY featured DESC, make, model").all();
+    const selected = row.vehicle_id ? db.prepare('SELECT * FROM vehicles WHERE id = ?').get(row.vehicle_id) : null;
+    res.render('admin/campaign', { title: 'Flagship campaign', campaign: row, vehicles, selected, saved: req.query.saved === '1' });
+  });
+
+  admin.post('/campaign', async (req, res, next) => {
+    try {
+      const existing = db.prepare('SELECT * FROM campaign WHERE id = 1').get() || {};
+      const vehicle = db.prepare('SELECT * FROM vehicles WHERE id = ?').get(intOrNull(req.body.vehicle_id));
+      // Hero image: keep existing, clear on request, accept a pasted link, or an upload.
+      let hero_image = existing.hero_image || '';
+      if (req.body.remove_image) hero_image = '';
+      const pasted = clean(req.body.hero_image, 500);
+      if (pasted) hero_image = pasted;
+      const uploaded = (await storeUploads((req.files || {}).image_file, { env }))[0];
+      if (uploaded) hero_image = uploaded;
+      const errors = [];
+      if (req.uploadError) errors.push(req.uploadError);
+      if (hero_image && !okLink(hero_image)) errors.push('The hero image link must start with https:// (or be an uploaded photo).');
+      const data = {
+        vehicle_id: vehicle ? vehicle.id : null,
+        eyebrow: clean(req.body.eyebrow, 80),
+        headline: clean(req.body.headline, 80),
+        subhead: clean(req.body.subhead, 300),
+        cta_label: clean(req.body.cta_label, 60),
+        claims: String(req.body.claims || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 4).join('\n'),
+        hero_image,
+      };
+      if (errors.length) {
+        const vehicles = db.prepare("SELECT id, ref, make, model, variant, image_url FROM vehicles WHERE status != 'sold' ORDER BY featured DESC, make, model").all();
+        return res.status(400).render('admin/campaign', { title: 'Flagship campaign', campaign: { ...existing, ...data }, vehicles, selected: vehicle, errors, saved: false });
+      }
+      db.prepare(`INSERT INTO campaign (id, vehicle_id, eyebrow, headline, subhead, cta_label, claims, hero_image, updated_at)
+        VALUES (1, @vehicle_id, @eyebrow, @headline, @subhead, @cta_label, @claims, @hero_image, datetime('now'))
+        ON CONFLICT(id) DO UPDATE SET vehicle_id=@vehicle_id, eyebrow=@eyebrow, headline=@headline, subhead=@subhead,
+          cta_label=@cta_label, claims=@claims, hero_image=@hero_image, updated_at=datetime('now')`).run(data);
+      res.redirect('/admin/campaign?saved=1');
+    } catch (err) { next(err); }
+  });
+
   // Vehicles
   admin.get('/vehicles', (req, res) => {
     const vehicles = db.prepare(`SELECT v.*, (SELECT COUNT(*) FROM enquiries e WHERE e.vehicle_id = v.id) AS enquiries
@@ -265,7 +319,7 @@ function createApp(options = {}) {
 
   function readVehicle(body) {
     const v = {
-      make: clean(body.make, 40) || 'Porsche', model: clean(body.model, 60), variant: clean(body.variant, 60),
+      make: clean(body.make, 40), model: clean(body.model, 60), variant: clean(body.variant, 60),
       year: intOrNull(body.year), price: intOrNull(body.price) || 0,
       currency: oneOf(body.currency, CURRENCIES, 'USD'), mileage_km: intOrNull(body.mileage_km),
       body: oneOf(body.body, BODIES, 'coupe'), transmission: oneOf(body.transmission, TRANSMISSIONS, 'pdk'),
@@ -276,7 +330,8 @@ function createApp(options = {}) {
       status: oneOf(body.status, VEHICLE_STATUSES, 'available'), featured: body.featured ? 1 : 0,
     };
     const errors = [];
-    if (v.model.length < 2) errors.push('Enter the model (for example “911 GT3 RS”).');
+    if (v.make.length < 2) errors.push('Enter the make (for example “Toyota”).');
+    if (v.model.length < 2) errors.push('Enter the model (for example “RAV4”).');
     if (v.year === null) errors.push('Enter the model year.');
     return { v, errors };
   }
@@ -302,7 +357,7 @@ function createApp(options = {}) {
     return { image_url, gallery: gallery.join('\n'), errors };
   }
 
-  admin.get('/vehicles/new', (req, res) => vehicleForm(res, { make: 'Porsche', body: 'coupe', transmission: 'pdk', drivetrain: 'rwd', fuel: 'petrol', currency: 'USD', status: 'available', year: new Date().getFullYear() }));
+  admin.get('/vehicles/new', (req, res) => vehicleForm(res, { make: '', body: 'suv', transmission: 'automatic', drivetrain: 'awd', fuel: 'petrol', currency: 'USD', status: 'available', year: new Date().getFullYear() }));
 
   admin.post('/vehicles', async (req, res, next) => {
     try {
