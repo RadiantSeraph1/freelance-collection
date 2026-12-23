@@ -84,23 +84,22 @@
   /* ---- Signature scene: layered hero parallax (transform only) ----
      The car and the oversized identifier move at different rates for depth.
      Nothing is hidden by this; it only nudges elements already on screen. */
-  var shotImg = document.querySelector('.hero-shot[data-parallax] img');
-  var ghost = document.querySelector('.hero-ghost');
-  if ((shotImg || ghost) && !reduce) {
+  var heroImg = document.querySelector('.hero-media[data-parallax] img');
+  if (heroImg && !reduce) {
     var ticking = false;
     var onPScroll = function () {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(function () {
         var y = window.scrollY;
-        if (y < window.innerHeight * 1.2) {
-          if (shotImg) shotImg.style.transform = 'translate3d(0,' + (y * -0.06) + 'px,0) scale(1.06)';
-          if (ghost) ghost.style.transform = 'translate3d(' + (y * 0.12) + 'px,-50%,0)';
+        if (y < window.innerHeight * 1.3) {
+          // image drifts down slower than the page — depth without hiding anything
+          heroImg.style.transform = 'translate3d(0,' + (y * 0.12) + 'px,0) scale(1.06)';
         }
         ticking = false;
       });
     };
-    if (shotImg) shotImg.style.transform = 'scale(1.06)';
+    heroImg.style.transform = 'scale(1.06)';
     onPScroll();
     window.addEventListener('scroll', onPScroll, { passive: true });
   }

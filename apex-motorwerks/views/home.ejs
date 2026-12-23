@@ -12,34 +12,31 @@
   if (hero && hero.year) cells.push({ v: hero.year, u: '', k: 'Model year', int: false });
 %>
 
-<!-- 01 · HERO -->
+<!-- 01 · HERO · full-bleed cinematic campaign -->
 <section class="hero">
-  <% if (ghost) { %><span class="hero-ghost" aria-hidden="true"><%= ghost %></span><% } %>
-  <div class="hero-grid container">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="num">01</span> <%= campaign.eyebrow %></p>
-      <h1 class="hero-title"><%= campaign.headline %></h1>
-      <% if (campaign.subhead) { %><p class="hero-sub"><%= campaign.subhead %></p><% } %>
-      <div class="cta-row">
-        <% if (hero) { %><a class="btn" href="/inventory/<%= hero.id %>"><%- icon('arrow-right') %> <%= campaign.cta_label %></a><% } %>
-        <a class="btn ghost on-dark" href="/inventory">See all inventory</a>
-      </div>
-      <% if (campaign.claims.length) { %>
-        <ul class="hero-claims">
-          <% campaign.claims.forEach(function (c, i) { %><li><span><%= c %></span></li><% }); %>
-        </ul>
-      <% } %>
+  <% if (heroImg) { %>
+    <div class="hero-media" data-parallax>
+      <img src="<%= heroImg %>" alt="<%= hero ? vehicleName(hero) : 'Featured vehicle' %>" fetchpriority="high">
     </div>
-    <% if (heroImg) { %>
-      <figure class="hero-shot" data-parallax>
-        <img src="<%= heroImg %>" alt="<%= hero ? vehicleName(hero) : 'Featured vehicle' %>" width="1200" height="800" fetchpriority="high">
-        <figcaption>
-          <span><%= hero ? vehicleName(hero) : '' %> · illustrative stock</span>
-          <% if (hero) { %><span class="vref"><%= hero.ref %></span><% } %>
-        </figcaption>
-      </figure>
+  <% } %>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow on-media"><span class="num">01</span> <%= campaign.eyebrow %></p>
+    <h1 class="hero-title"><%= campaign.headline %></h1>
+    <% if (campaign.subhead) { %><p class="hero-sub"><%= campaign.subhead %></p><% } %>
+    <div class="cta-row">
+      <% if (hero) { %><a class="btn" href="/inventory/<%= hero.id %>"><%- icon('arrow-right') %> <%= campaign.cta_label %></a><% } %>
+      <a class="btn ghost on-dark" href="/inventory">See all inventory</a>
+    </div>
+    <% if (campaign.claims.length) { %>
+      <ul class="hero-claims">
+        <% campaign.claims.forEach(function (c) { %><li><span><%= c %></span></li><% }); %>
+      </ul>
     <% } %>
   </div>
+  <% if (hero) { %>
+    <p class="hero-cap"><span><%= vehicleName(hero) %> · illustrative stock</span><span class="vref"><%= hero.ref %></span></p>
+  <% } %>
   <a class="scroll-hint" href="#featured" aria-label="Scroll to the featured car"><span>Scroll</span><%- icon('chevron-down') %></a>
 </section>
 

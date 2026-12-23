@@ -168,34 +168,37 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; line-height: 1.0
 /* ============================================================================
    Hero
    ========================================================================== */
-/* Asymmetric editorial hero: type on graphite (left), a bright, well-lit car
-   panel (right). An oversized identifier sits behind the car for depth; the car
-   is never drowned in a dark overlay. */
-.hero { position: relative; color: var(--cloud); background: var(--night); overflow: hidden; }
-.hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr; gap: clamp(1.4rem, 4vw, 3rem); align-items: center;
-  padding-top: clamp(1.6rem, 4vh, 3rem); padding-bottom: clamp(2rem, 6vh, 4rem); min-height: calc(100svh - 72px); }
-@media (min-width: 900px) { .hero-grid { grid-template-columns: 1.02fr 1.1fr; } }
-.hero-copy { position: relative; z-index: 3; }
-.hero-title { font-size: clamp(3rem, 9vw, 7rem); line-height: .92; margin: .5rem 0 0; text-transform: uppercase; letter-spacing: -.01em; }
-.hero-sub { color: var(--silver); margin-top: 1.1rem; font-size: clamp(1rem, 1.5vw, 1.18rem); max-width: 42ch; }
-.hero .cta-row { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.7rem; }
-.hero-claims { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: .55rem; max-width: 44ch; }
-.hero-claims li { display: flex; align-items: baseline; gap: .7rem; font-size: .92rem; color: var(--cloud); }
+/* Full-bleed cinematic hero: one exceptional car photograph fills the stage;
+   typography and a single CTA are integrated over it like a launch campaign.
+   The car is never boxed and never drowned — scrims sit only where text lands. */
+.hero { position: relative; color: var(--cloud); background: var(--night); overflow: hidden;
+  min-height: calc(100svh - 72px); display: flex; align-items: flex-end; }
+.hero-media { position: absolute; inset: 0; z-index: 0; will-change: transform; }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; }
+@media (min-width: 900px) { .hero-media img { object-position: 50% 42%; } }
+/* scrims: a floor gradient for the copy, a soft left wash for legibility — kept
+   light so the silhouette, wheels and wing stay visible. */
+.hero-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(9,11,13,.92) 0%, rgba(9,11,13,.70) 24%, rgba(9,11,13,.34) 46%, rgba(9,11,13,.08) 66%, rgba(9,11,13,0) 80%),
+    linear-gradient(to right, rgba(9,11,13,.70) 0%, rgba(9,11,13,.34) 36%, rgba(9,11,13,0) 68%); }
+.hero-inner { position: relative; z-index: 2; width: 100%;
+  padding-top: clamp(2rem, 12vh, 7rem); padding-bottom: clamp(2.6rem, 8vh, 5.5rem); }
+.hero .eyebrow.on-media { color: var(--accent-bright); text-shadow: 0 1px 12px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.7); }
+.hero-title { font-size: clamp(3rem, 11vw, 9rem); line-height: .9; margin: .4rem 0 0; text-transform: uppercase; letter-spacing: -.012em;
+  text-shadow: 0 2px 30px rgba(0,0,0,.35); }
+.hero-sub { color: var(--cloud); margin-top: 1.1rem; font-size: clamp(1rem, 1.5vw, 1.2rem); max-width: 40ch; text-shadow: 0 1px 16px rgba(0,0,0,.5); }
+.hero .cta-row { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
+.hero-claims { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; max-width: 60ch; }
+.hero-claims li { display: flex; align-items: baseline; gap: .7rem; font-size: .9rem; color: var(--cloud); text-shadow: 0 1px 12px rgba(0,0,0,.6); }
 .hero-claims li::before { content: ''; flex: none; width: 7px; height: 7px; margin-top: .15rem; background: var(--accent); transform: rotate(45deg); }
-.hero-claims .seq { font-family: var(--display); font-variant-numeric: tabular-nums; color: var(--mist); font-size: .8rem; letter-spacing: .1em; }
-.hero-shot { position: relative; z-index: 2; border-radius: var(--radius); overflow: hidden; background: var(--night-2);
-  aspect-ratio: 4/5; max-height: 76svh; box-shadow: 0 40px 80px -40px rgba(0,0,0,.7); }
-@media (min-width: 900px) { .hero-shot { aspect-ratio: auto; height: min(74svh, 640px); } }
-.hero-shot img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.hero-shot::after { content: ''; position: absolute; inset: auto 0 0 0; height: 38%; background: linear-gradient(0deg, rgba(10,12,14,.55), transparent); pointer-events: none; }
-.hero-shot figcaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: .9rem 1.1rem; font-size: .74rem; letter-spacing: .03em; color: var(--silver); display: flex; justify-content: space-between; gap: 1rem; }
-.hero-shot .vref { font-family: var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-bright); }
-/* oversized identifier behind the car (layered depth) */
-.hero-ghost { position: absolute; z-index: 1; right: -.04em; top: 50%; transform: translateY(-50%);
-  font-family: var(--display); font-weight: 700; font-size: clamp(8rem, 34vw, 30rem); line-height: .78; letter-spacing: -.02em;
-  color: transparent; -webkit-text-stroke: 1px rgba(195,201,208,.09); pointer-events: none; white-space: nowrap; text-transform: uppercase; }
-@media (max-width: 899px) { .hero-ghost { display: none; } }
-.scroll-hint { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 3; color: var(--mist); font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+/* caption + reference, bottom-right, discreet */
+.hero-cap { position: absolute; right: 0; bottom: 0; z-index: 2; margin: 0; padding: 0 clamp(1rem,4vw,2rem) clamp(1rem,2.4vh,1.6rem);
+  display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; text-align: right;
+  font-size: .72rem; letter-spacing: .03em; color: var(--silver); text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+.hero-cap .vref { font-family: var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-bright); }
+@media (max-width: 600px) { .hero-cap { display: none; } }
+.scroll-hint { position: absolute; left: clamp(1rem,4vw,2rem); bottom: 1rem; z-index: 3; color: var(--mist); font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
 .scroll-hint .icon { width: 18px; height: 18px; animation: bob 2s ease-in-out infinite; }
 @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
 @media (prefers-reduced-motion: reduce) { .scroll-hint .icon { animation: none; } }
