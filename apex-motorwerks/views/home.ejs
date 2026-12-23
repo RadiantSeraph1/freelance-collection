@@ -4,6 +4,8 @@
   const heroImg = campaign.hero_image || (hero ? hero.image_url : '');
   const ghost = hero ? (hero.make || '').toUpperCase() : '';
   const isGT3RS = hero && /GT3\s*RS/i.test(hero.model || '');
+  // A cut-out of the flagship exists only for the GT3 RS; other campaigns fall back to a full-bleed photo.
+  const heroCut = isGT3RS ? '/img/gt3rs-cut.png' : '';
   // Performance callouts, built only from figures we actually hold for this car.
   const cells = [];
   if (hero && hero.power_ps) cells.push({ v: hero.power_ps, u: 'PS', k: 'Power', accent: true, int: true });
@@ -12,7 +14,34 @@
   if (hero && hero.year) cells.push({ v: hero.year, u: '', k: 'Model year', int: false });
 %>
 
-<!-- 01 · HERO · full-bleed cinematic campaign -->
+<!-- 01 · HERO -->
+<% if (heroCut) { %>
+<!-- Cut-out flagship on a graphite stage; the model name is layered so the car overlaps it. -->
+<section class="hero hero-cut">
+  <div class="hero-spot" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow on-media"><span class="num">01</span> <%= campaign.eyebrow %></p>
+    <h1 class="hero-title"><%= campaign.headline %></h1>
+    <% if (campaign.subhead) { %><p class="hero-sub"><%= campaign.subhead %></p><% } %>
+    <div class="cta-row">
+      <a class="btn" href="/inventory/<%= hero.id %>"><%- icon('arrow-right') %> <%= campaign.cta_label %></a>
+      <a class="btn ghost on-dark" href="/inventory">See all inventory</a>
+    </div>
+    <% if (campaign.claims.length) { %>
+      <ul class="hero-claims">
+        <% campaign.claims.forEach(function (c) { %><li><span><%= c %></span></li><% }); %>
+      </ul>
+    <% } %>
+  </div>
+  <picture class="hero-car" data-parallax>
+    <source media="(max-width: 760px)" srcset="/img/gt3rs-cut-sm.png">
+    <img src="<%= heroCut %>" alt="<%= vehicleName(hero) %>" fetchpriority="high" width="1800" height="1033">
+  </picture>
+  <p class="hero-cap"><span><%= vehicleName(hero) %> · illustrative stock</span><span class="vref"><%= hero.ref %></span></p>
+  <a class="scroll-hint" href="#featured" aria-label="Scroll to the featured car"><span>Scroll</span><%- icon('chevron-down') %></a>
+</section>
+<% } else { %>
+<!-- Full-bleed photo campaign (non-GT3 RS flagships). -->
 <section class="hero">
   <% if (heroImg) { %>
     <div class="hero-media" data-parallax>
@@ -39,6 +68,7 @@
   <% } %>
   <a class="scroll-hint" href="#featured" aria-label="Scroll to the featured car"><span>Scroll</span><%- icon('chevron-down') %></a>
 </section>
+<% } %>
 
 <!-- 02 · PERFORMANCE REVEAL -->
 <% if (hero) { %>

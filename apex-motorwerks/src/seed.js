@@ -42,8 +42,8 @@ const VEHICLES = [
       'Centre-lock forged magnesium wheels',
     ].join('\n'),
     specs: GT3RS_SPECS,
-    image_url: img('gt3rs-showroom'),
-    gallery: ['aero-wing', 'cockpit', 'headlight', 'louvre'].map(img).join('\n'),
+    image_url: img('gt3rs-launch'),
+    gallery: ['gt3rs-showroom', 'aero-wing', 'cockpit', 'headlight', 'louvre'].map(img).join('\n'),
     status: 'available', featured: 1,
   },
   {

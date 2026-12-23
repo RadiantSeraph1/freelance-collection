@@ -85,7 +85,8 @@
      The car and the oversized identifier move at different rates for depth.
      Nothing is hidden by this; it only nudges elements already on screen. */
   var heroImg = document.querySelector('.hero-media[data-parallax] img');
-  if (heroImg && !reduce) {
+  var heroCar = document.querySelector('.hero-car[data-parallax]');
+  if ((heroImg || heroCar) && !reduce) {
     var ticking = false;
     var onPScroll = function () {
       if (ticking) return;
@@ -93,13 +94,15 @@
       window.requestAnimationFrame(function () {
         var y = window.scrollY;
         if (y < window.innerHeight * 1.3) {
-          // image drifts down slower than the page — depth without hiding anything
-          heroImg.style.transform = 'translate3d(0,' + (y * 0.12) + 'px,0) scale(1.06)';
+          // full-bleed photo drifts down slower than the page (depth, nothing hidden)
+          if (heroImg) heroImg.style.transform = 'translate3d(0,' + (y * 0.12) + 'px,0) scale(1.06)';
+          // cut-out car settles gently as you scroll — no scale, so edges/shadow stay clean
+          if (heroCar) heroCar.style.transform = 'translate3d(0,' + (y * 0.06) + 'px,0)';
         }
         ticking = false;
       });
     };
-    heroImg.style.transform = 'scale(1.06)';
+    if (heroImg) heroImg.style.transform = 'scale(1.06)';
     onPScroll();
     window.addEventListener('scroll', onPScroll, { passive: true });
   }

@@ -47,7 +47,7 @@ function buildHandler({ name, createApp, env = process.env, client, tmpDir = os.
     return createApp({});
   }
   const blob = client || require('@vercel/blob');
-  const key = `${name}/app.db`;
+  const key = `${name}/app-v3.db`;
   const file = path.join(tmpDir, `${name}.db`);
 
   let booting = null;
