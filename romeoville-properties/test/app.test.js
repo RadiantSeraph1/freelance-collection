@@ -23,7 +23,7 @@ test.after(() => server.close());
 
 async function login() {
   const res = await fetch(`${base}/admin/login`, form({ username: 'admin', password: 'test-pass' }));
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   const cookie = res.headers.get('set-cookie').split(';')[0];
   const page = await (await fetch(`${base}/admin`, { headers: { cookie } })).text();
   const csrf = page.match(/name="_csrf" value="([0-9a-f]+)"/)[1];
@@ -60,7 +60,7 @@ test('public enquiry is validated, saved and escaped', async () => {
 
   const before = db.prepare('SELECT COUNT(*) AS n FROM enquiries').get().n;
   const ok = await fetch(`${base}/enquiries`, form({ property_id: '1', name: '<b>Kwame</b>', phone: '+233 24 111 2222', message: 'Call me' }));
-  assert.equal(ok.status, 302);
+  assert.equal(ok.status, 303);
   const row = db.prepare('SELECT * FROM enquiries ORDER BY id DESC LIMIT 1').get();
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM enquiries').get().n, before + 1);
   assert.equal(row.source, 'website');
@@ -75,7 +75,7 @@ test('public enquiry is validated, saved and escaped', async () => {
 test('honeypot submissions are dropped silently', async () => {
   const before = db.prepare('SELECT COUNT(*) AS n FROM enquiries').get().n;
   const res = await fetch(`${base}/enquiries`, form({ name: 'Bot', email: 'bot@example.com', website: 'http://spam' }));
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM enquiries').get().n, before);
 });
 
@@ -102,7 +102,7 @@ test('staff can add, edit and delete a listing', async () => {
   assert.equal(invalid.status, 400);
 
   const created = await fetch(`${base}/admin/properties`, form({ _csrf: csrf, title: 'Test villa', type: 'house', listing: 'sale', location: 'Labone', price: '500000', currency: 'USD', bedrooms: '4', _headers: h }));
-  assert.equal(created.status, 302);
+  assert.equal(created.status, 303);
   const row = db.prepare("SELECT * FROM properties WHERE title = 'Test villa'").get();
   assert.equal(row.ref, 'RV-112');
   assert.match(await (await fetch(`${base}/properties?location=Labone`)).text(), /Test villa/);
@@ -128,7 +128,7 @@ test('staff can upload listing photos', async () => {
   fd.append('gallery_files', new Blob([png], { type: 'image/png' }), 'g1.png');
   fd.append('gallery_files', new Blob([png], { type: 'image/png' }), 'g2.png');
   const res = await fetch(`${base}/admin/properties`, { method: 'POST', redirect: 'manual', headers: { cookie }, body: fd });
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   const row = db.prepare("SELECT * FROM properties WHERE title = 'Photo upload home'").get();
   assert.match(row.image_url, /^\/uploads\/.+\.png$/);
   assert.equal(row.gallery.split('\n').length, 2);
@@ -143,7 +143,7 @@ test('staff can upload listing photos', async () => {
   fd2.set('status', 'available'); fd2.set('location', 'Osu'); fd2.set('price', '10'); fd2.set('currency', 'USD');
   fd2.set('image_file', new Blob([Buffer.from('not an image')], { type: 'text/plain' }), 'note.txt');
   const res2 = await fetch(`${base}/admin/properties`, { method: 'POST', redirect: 'manual', headers: { cookie }, body: fd2 });
-  assert.equal(res2.status, 302);
+  assert.equal(res2.status, 303);
   assert.equal(db.prepare("SELECT image_url FROM properties WHERE title = 'No image here'").get().image_url, '');
 });
 
@@ -151,7 +151,7 @@ test('staff can log an enquiry and track follow-up', async () => {
   const { cookie, csrf } = await login();
   const h = { cookie };
   const res = await fetch(`${base}/admin/enquiries`, form({ _csrf: csrf, name: 'Esi Asante', phone: '+233 20 555 0000', source: 'whatsapp', property_id: '2', next_follow_up: '2020-01-01', _headers: h }));
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   const id = Number(res.headers.get('location').split('/').pop());
 
   const due = await (await fetch(`${base}/admin/enquiries?due=1`, { headers: h })).text();
@@ -211,7 +211,7 @@ test('staff can save extra gallery photos, and bad links are refused', async () 
   const bad = await fetch(`${base}/admin/properties`, form({ ...base_, add_links: 'https://ok.example/a.jpg\njavascript:alert(1)' }));
   assert.equal(bad.status, 400);
   const ok = await fetch(`${base}/admin/properties`, form({ ...base_, image_url: '/img/villa-dusk-lg.jpg', add_links: 'https://ok.example/a.jpg\n/img/apt-bright-lg.jpg' }));
-  assert.equal(ok.status, 302);
+  assert.equal(ok.status, 303);
   const row = db.prepare("SELECT * FROM properties WHERE title = 'Gallery test'").get();
   assert.equal(row.gallery.split('\n').length, 2);
 
@@ -219,7 +219,7 @@ test('staff can save extra gallery photos, and bad links are refused', async () 
   const edit = await fetch(`${base}/admin/properties/${row.id}`, form({
     ...base_, remove_gallery: 'https://ok.example/a.jpg', remove_image: '1',
   }));
-  assert.equal(edit.status, 302);
+  assert.equal(edit.status, 303);
   const after = db.prepare('SELECT * FROM properties WHERE id = ?').get(row.id);
   assert.equal(after.gallery, '/img/apt-bright-lg.jpg');
   assert.equal(after.image_url, '');
@@ -251,7 +251,7 @@ test('persistence: changes are saved to Blob storage and restored by a new insta
   assert.equal((await fetch(`${a.url}/healthz`)).status, 200);
   assert.ok(store.has('romeoville/app.db'), 'first start stores the seeded database');
   const sent = await fetch(`${a.url}/enquiries`, form({ name: 'Persisted Person', phone: '+233 24 555 0000', message: 'hello' }));
-  assert.equal(sent.status, 302);
+  assert.equal(sent.status, 303);
   // A read-only request must not trigger an upload.
   const before = store.get('romeoville/app.db');
   await fetch(`${a.url}/properties`);

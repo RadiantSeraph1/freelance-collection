@@ -165,7 +165,7 @@ function createApp(options = {}) {
       email: clean(req.body.email, 120), message: clean(req.body.message, 2000),
     };
     // Honeypot: real visitors never see or fill the "website" field.
-    if (clean(req.body.website)) return res.redirect('/enquiries/thanks');
+    if (clean(req.body.website)) return res.redirect(303, '/enquiries/thanks');
 
     const errors = [];
     if (form.name.length < 2) errors.push('Please enter your name.');
@@ -179,7 +179,7 @@ function createApp(options = {}) {
     }
     db.prepare("INSERT INTO enquiries (property_id, name, phone, email, message, source, next_follow_up) VALUES (?, ?, ?, ?, ?, 'website', date('now'))")
       .run(property ? property.id : null, form.name, form.phone, form.email, form.message);
-    res.redirect('/enquiries/thanks');
+    res.redirect(303, '/enquiries/thanks');
   });
 
   app.get('/enquiries/thanks', (req, res) => {
@@ -199,7 +199,7 @@ function createApp(options = {}) {
       return res.status(401).render('admin/login', { title: 'Staff sign in', error: 'Wrong username or password.' });
     }
     res.startSession(user.username);
-    res.redirect('/admin');
+    res.redirect(303, '/admin');
   });
 
   const admin = express.Router();
@@ -231,7 +231,7 @@ function createApp(options = {}) {
     next();
   });
 
-  admin.post('/logout', (req, res) => { res.endSession(); res.redirect('/'); });
+  admin.post('/logout', (req, res) => { res.endSession(); res.redirect(303, '/'); });
 
   admin.get('/', (req, res) => {
     const open = OPEN_STATUSES.map(() => '?').join(',');
@@ -325,7 +325,7 @@ function createApp(options = {}) {
       db.prepare(`INSERT INTO properties (ref, title, description, type, listing, location, price, currency, bedrooms, bathrooms, size_sqm, image_url, gallery, status, featured)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         .run(nextRef(db), full.title, full.description, full.type, full.listing, full.location, full.price, full.currency, full.bedrooms, full.bathrooms, full.size_sqm, full.image_url, full.gallery, full.status, full.featured);
-      res.redirect('/admin/properties');
+      res.redirect(303, '/admin/properties');
     } catch (err) { next(err); }
   });
 
@@ -348,13 +348,13 @@ function createApp(options = {}) {
       db.prepare(`UPDATE properties SET title = ?, description = ?, type = ?, listing = ?, location = ?, price = ?, currency = ?,
         bedrooms = ?, bathrooms = ?, size_sqm = ?, image_url = ?, gallery = ?, status = ?, featured = ? WHERE id = ?`)
         .run(full.title, full.description, full.type, full.listing, full.location, full.price, full.currency, full.bedrooms, full.bathrooms, full.size_sqm, full.image_url, full.gallery, full.status, full.featured, existing.id);
-      res.redirect('/admin/properties');
+      res.redirect(303, '/admin/properties');
     } catch (err) { next(err); }
   });
 
   admin.post('/properties/:id/delete', (req, res) => {
     db.prepare('DELETE FROM properties WHERE id = ?').run(intOrNull(req.params.id));
-    res.redirect('/admin/properties');
+    res.redirect(303, '/admin/properties');
   });
 
   // Enquiries and follow-ups
@@ -398,7 +398,7 @@ function createApp(options = {}) {
     const result = db.prepare(`INSERT INTO enquiries (property_id, name, phone, email, message, source, assigned_to, next_follow_up)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(property ? property.id : null, form.name, form.phone, form.email, form.message, form.source, form.assigned_to, form.next_follow_up);
-    res.redirect(`/admin/enquiries/${result.lastInsertRowid}`);
+    res.redirect(303, `/admin/enquiries/${result.lastInsertRowid}`);
   });
 
   admin.get('/enquiries/:id', (req, res, next) => {
@@ -421,7 +421,7 @@ function createApp(options = {}) {
     if (note || changed) {
       db.prepare('INSERT INTO enquiry_notes (enquiry_id, note, author) VALUES (?, ?, ?)').run(enquiry.id, `${changed}${note}`.trim(), req.session.user);
     }
-    res.redirect(`/admin/enquiries/${enquiry.id}`);
+    res.redirect(303, `/admin/enquiries/${enquiry.id}`);
   });
 
   app.use('/admin', admin);

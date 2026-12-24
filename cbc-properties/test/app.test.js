@@ -48,8 +48,8 @@ test('plot catalogue filters', async () => {
 test('public enquiry is validated and saved; honeypot is dropped', async () => {
   assert.equal((await post('/enquiries', { plot_id: '2', name: 'A' })).status, 400);
   const before = db.prepare('SELECT COUNT(*) AS n FROM enquiries').get().n;
-  assert.equal((await post('/enquiries', { name: 'Bot', email: 'b@example.com', website: 'x' })).status, 302);
-  assert.equal((await post('/enquiries', { plot_id: '2', name: 'Ama <script>', phone: '+233 24 123 4567' })).status, 302);
+  assert.equal((await post('/enquiries', { name: 'Bot', email: 'b@example.com', website: 'x' })).status, 303);
+  assert.equal((await post('/enquiries', { plot_id: '2', name: 'Ama <script>', phone: '+233 24 123 4567' })).status, 303);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM enquiries').get().n, before + 1);
   const row = db.prepare('SELECT * FROM enquiries ORDER BY id DESC LIMIT 1').get();
   assert.equal(row.plot_id, 2);
@@ -65,9 +65,9 @@ test('staff area needs sign-in and a CSRF token', async () => {
 
 test('estates and plots can be added; duplicates are refused', async () => {
   assert.equal((await staffPost('/admin/estates', { code: 'oyh', name: 'Dup', location: 'Accra' })).status, 400);
-  assert.equal((await staffPost('/admin/estates', { code: 'AFN', name: 'Afienya Park', location: 'Afienya' })).status, 302);
+  assert.equal((await staffPost('/admin/estates', { code: 'AFN', name: 'Afienya Park', location: 'Afienya' })).status, 303);
   const estate = db.prepare("SELECT id FROM estates WHERE code = 'AFN'").get();
-  assert.equal((await staffPost('/admin/plots', { estate_id: estate.id, plot_no: '1a', price: '90000', dimensions: '70 × 100 ft' })).status, 302);
+  assert.equal((await staffPost('/admin/plots', { estate_id: estate.id, plot_no: '1a', price: '90000', dimensions: '70 × 100 ft' })).status, 303);
   assert.equal(db.prepare("SELECT ref FROM plots WHERE estate_id = ?").get(estate.id).ref, 'AFN-1A');
   assert.equal((await staffPost('/admin/plots', { estate_id: estate.id, plot_no: '1A', price: '90000' })).status, 400);
   assert.equal((await staffPost('/admin/plots', { estate_id: 1, plot_no: '01', price: '1' })).status, 400);
@@ -80,7 +80,7 @@ test('reservation lifecycle: reserve, pay, milestones, sold, cancel', async () =
   assert.match(await staffGet(`/admin/sales/new?enquiry=${enquiryId}`), /value="Kofi Annor"/);
 
   res = await staffPost('/admin/sales', { enquiry_id: enquiryId, plot_id: '3', customer_name: 'Kofi Annor', phone: '+233 20 999 0000', agreed_price: '390000', reservation_expires: '2099-01-01' });
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   const saleId = Number(res.headers.get('location').split('/').pop());
   assert.equal(plot(3).status, 'reserved');
   assert.equal(db.prepare('SELECT status FROM enquiries WHERE id = ?').get(enquiryId).status, 'won');
@@ -94,10 +94,10 @@ test('reservation lifecycle: reserve, pay, milestones, sold, cancel', async () =
   // Payments: validation, part payment, overpayment refused, final payment sells the plot.
   assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '0', paid_on: '2026-01-01' })).status, 400);
   assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '1000', paid_on: '2999-01-01' })).status, 400);
-  assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '90000', paid_on: '2026-01-05', method: 'cash', reference: 'R1' })).status, 302);
+  assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '90000', paid_on: '2026-01-05', method: 'cash', reference: 'R1' })).status, 303);
   assert.equal(plot(3).status, 'reserved');
   assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '300001', paid_on: '2026-01-06' })).status, 400);
-  assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '300000', paid_on: '2026-01-06' })).status, 302);
+  assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '300000', paid_on: '2026-01-06' })).status, 303);
   assert.equal(plot(3).status, 'sold');
 
   // Removing a payment reopens the balance.
@@ -119,7 +119,7 @@ test('reservation lifecycle: reserve, pay, milestones, sold, cancel', async () =
 
   // Cancel releases the plot and freezes the record.
   assert.equal((await staffPost(`/admin/sales/${saleId}/cancel`, { reason: '' })).status, 400);
-  assert.equal((await staffPost(`/admin/sales/${saleId}/cancel`, { reason: 'Customer withdrew' })).status, 302);
+  assert.equal((await staffPost(`/admin/sales/${saleId}/cancel`, { reason: 'Customer withdrew' })).status, 303);
   assert.equal(plot(3).status, 'available');
   assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '100', paid_on: '2026-01-07' })).status, 400);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM payments WHERE sale_id = ?').get(saleId).n, 1);
