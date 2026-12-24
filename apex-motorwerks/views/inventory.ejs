@@ -1,4 +1,7 @@
-<%- include('partials/head', { navKey: 'inventory' }) %>
+<%- include('partials/head', {
+  navKey: 'inventory',
+  metaDesc: `Browse ${typeof vehicles !== 'undefined' ? vehicles.length : ''} cars for sale at ${site.name}, Accra — practical cars, SUVs and performance vehicles, with specifications and viewing enquiries.`,
+}) %>
 <%
   const active = f.q || f.make || f.body || f.transmission || f.sort !== 'newest';
   const sel = (a, b) => (a === b ? 'selected' : '');

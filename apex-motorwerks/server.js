@@ -63,11 +63,14 @@ function createApp(options = {}) {
   app.disable('x-powered-by');
 
   app.use((req, res, next) => {
+    // Per-request nonce lets us ship inline JSON-LD structured data under a strict CSP.
+    const nonce = crypto.randomBytes(16).toString('base64');
+    res.locals.nonce = nonce;
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' https: data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'",
+      'Content-Security-Policy': `default-src 'self'; img-src 'self' https: data:; style-src 'self'; font-src 'self'; script-src 'self' 'nonce-${nonce}'; frame-ancestors 'none'`,
     });
     next();
   });
@@ -81,8 +84,10 @@ function createApp(options = {}) {
   const featuredRow = db.prepare('SELECT vehicle_id FROM campaign WHERE id = 1');
 
   app.use((req, res, next) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
     Object.assign(res.locals, {
       site, LABELS, label: (k) => LABELS[k] || k, enqLabel: (k) => ENQ_LABEL[k] || k, short: (k) => SHORT[k] || LABELS[k] || k,
+      origin, absUrl: (u) => (/^https?:\/\//.test(u || '') ? u : origin + (u || '')),
       session: req.session, path: req.path, navKey: null,
       featuredId: (featuredRow.get() || {}).vehicle_id || null,
       money: (amount, currency) => (!amount ? 'Price on application'
@@ -113,6 +118,26 @@ function createApp(options = {}) {
   app.get('/healthz', (req, res) => {
     db.prepare('SELECT 1').get();
     res.json({ status: 'ok', uptime: Math.round(process.uptime()) });
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    res.type('text/plain');
+    // A demo stays out of search engines; a live site is fully crawlable.
+    if (site.demo) return res.send(`User-agent: *\nDisallow: /\n`);
+    res.send(`User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${origin}/sitemap.xml\n`);
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const esc = (s) => String(s).replace(/&/g, '&amp;');
+    const urls = ['/', '/inventory', '/about', '/contact'];
+    const rows = db.prepare("SELECT id FROM vehicles WHERE status != 'sold' ORDER BY id").all();
+    const entries = [
+      ...urls.map((u) => `<url><loc>${esc(origin + u)}</loc></url>`),
+      ...rows.map((r) => `<url><loc>${esc(origin + '/inventory/' + r.id)}</loc></url>`),
+    ];
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`);
   });
 
   app.get('/', (req, res) => {

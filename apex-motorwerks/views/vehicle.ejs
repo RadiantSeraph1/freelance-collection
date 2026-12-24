@@ -1,6 +1,30 @@
-<%- include('partials/head', { navKey: (featuredId && vehicle.id === featuredId) ? 'featured' : 'inventory' }) %>
 <%
   const p = photos(vehicle);
+%>
+<%- include('partials/head', {
+  navKey: (featuredId && vehicle.id === featuredId) ? 'featured' : 'inventory',
+  metaDesc: `${vehicleName(vehicle)}${vehicle.year ? ', ' + vehicle.year : ''} for sale at ${site.name}, Accra${vehicle.mileage_km != null ? ' — ' + Number(vehicle.mileage_km).toLocaleString('en-US') + ' km' : ''}. ${money(vehicle.price, vehicle.currency)}. Ref ${vehicle.ref}.`,
+  ogImage: p[0],
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'Vehicle',
+    name: vehicleName(vehicle),
+    brand: { '@type': 'Brand', name: vehicle.make },
+    model: vehicle.model,
+    vehicleModelDate: vehicle.year || undefined,
+    image: p.slice(0, 5).map((u) => absUrl(u)),
+    sku: vehicle.ref,
+    mileageFromOdometer: vehicle.mileage_km != null ? { '@type': 'QuantitativeValue', value: vehicle.mileage_km, unitCode: 'KMT' } : undefined,
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: vehicle.currency === 'GHS' ? 'GHS' : vehicle.currency === 'EUR' ? 'EUR' : 'USD',
+      price: vehicle.price || undefined,
+      availability: `https://schema.org/${vehicle.status === 'available' ? 'InStock' : vehicle.status === 'reserved' ? 'LimitedAvailability' : 'SoldOut'}`,
+      url: absUrl(path),
+    },
+  },
+}) %>
+<%
   const specs = specPairs(vehicle);
   const statusClass = vehicle.status === 'reserved' ? 'reserved' : vehicle.status === 'sold' ? 'sold' : '';
   const hl = String(vehicle.highlights || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);

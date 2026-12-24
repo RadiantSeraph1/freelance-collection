@@ -1,5 +1,25 @@
-<%- include('partials/head', { navKey: property.listing }) %>
 <% const pics = photos(property); %>
+<%- include('partials/head', {
+  navKey: property.listing,
+  metaDesc: `${label(property.type)} ${property.listing === 'rent' ? 'to rent' : 'for sale'} in ${property.location}, Accra — ${money(property.price, property.currency)}${property.listing === 'rent' ? ' / month' : ''}. ${property.bedrooms !== null ? property.bedrooms + ' bed, ' : ''}Ref ${property.ref}.`,
+  ogImage: pics[0],
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: property.title,
+    image: pics.slice(0, 5).map((u) => absUrl(u)),
+    description: (property.description || '').slice(0, 300),
+    sku: property.ref,
+    category: `${label(property.type)} ${property.listing === 'rent' ? 'for rent' : 'for sale'}`,
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: property.currency === 'GHS' ? 'GHS' : 'USD',
+      price: property.price,
+      availability: `https://schema.org/${property.status === 'available' ? 'InStock' : 'SoldOut'}`,
+      url: absUrl(path),
+    },
+  },
+}) %>
 <section class="section tight">
   <div class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/properties?listing=<%= property.listing %>"><%= property.listing === 'rent' ? 'To rent' : 'For sale' %></a> / <a href="/properties?location=<%= encodeURIComponent(property.location) %>"><%= property.location %></a></nav>

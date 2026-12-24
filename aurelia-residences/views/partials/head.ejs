@@ -4,12 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %><% if (title !== site.name) { %> | <%= site.name %><% } %></title>
-  <meta name="description" content="A curated collection of architectural homes and registered land across Accra, Ghana.">
-  <% if (site.demo) { %><meta name="robots" content="noindex"><% } %>
+  <% const _desc = locals.metaDesc || 'A curated collection of architectural homes and registered land across Accra, Ghana.'; %>
+  <% const _canonical = locals.canonical || absUrl(path); %>
+  <% const _ogImage = absUrl(locals.ogImage || '/img/og-default.jpg'); %>
+  <% const _ogType = locals.ogType || 'website'; %>
+  <meta name="description" content="<%= _desc %>">
+  <link rel="canonical" href="<%= _canonical %>">
+  <% if (site.demo) { %><meta name="robots" content="noindex, nofollow"><% } else { %><meta name="robots" content="index, follow"><% } %>
+  <meta name="theme-color" content="#141310">
+  <meta property="og:site_name" content="<%= site.name %>">
+  <meta property="og:type" content="<%= _ogType %>">
+  <meta property="og:title" content="<%= locals.ogTitle || title %>">
+  <meta property="og:description" content="<%= _desc %>">
+  <meta property="og:url" content="<%= _canonical %>">
+  <meta property="og:image" content="<%= _ogImage %>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_GH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= locals.ogTitle || title %>">
+  <meta name="twitter:description" content="<%= _desc %>">
+  <meta name="twitter:image" content="<%= _ogImage %>">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
   <link rel="preload" href="/fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/kit.css">
   <link rel="stylesheet" href="/theme.css">
+  <% if (locals.jsonLd) { %><script type="application/ld+json" nonce="<%= nonce %>"><%- JSON.stringify(locals.jsonLd) %></script><% } %>
 </head>
 <body class="<%= path === '/' ? 'home' : '' %>">
 <% if (site.demo) { %><div class="demo-banner">Demonstration prepared by Radiant InnovaTech. Listings and enquiries shown are sample data; photographs are placeholders.<% if (site.temporary) { %> Changes you make here are temporary and may disappear.<% } %></div><% } %>

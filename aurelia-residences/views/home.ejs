@@ -1,4 +1,18 @@
-<%- include('partials/head', { navKey: '' }) %>
+<%- include('partials/head', {
+  navKey: '',
+  metaDesc: 'A curated collection of architectural homes and registered land across Accra. View the portfolio and book a private viewing.',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateAgent',
+    name: site.name,
+    image: absUrl('/img/og-default.jpg'),
+    telephone: site.phone,
+    email: site.email,
+    url: origin,
+    areaServed: 'Accra, Ghana',
+    address: { '@type': 'PostalAddress', addressLocality: 'Accra', addressCountry: 'GH' },
+  },
+}) %>
 <section class="hero hero-xl" data-parallax>
   <img class="cover" src="/img/villa-pool-modern-lg.jpg" alt="" fetchpriority="high">
   <div class="container">

@@ -1,4 +1,23 @@
-<%- include('partials/head') %>
+<%- include('partials/head', {
+  metaDesc: `${plot.dimensions || 'Residential'} plot for sale at ${plot.estate_name}, ${plot.estate_location} — ${money(plot.price)}. Registered title, Ref ${plot.ref}.`,
+  ogImage: plotPhoto(plot),
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: `${plot.estate_name} · plot ${plot.plot_no}`,
+    image: [absUrl(plotPhoto(plot))],
+    description: `Residential plot at ${plot.estate_name}, ${plot.estate_location}${plot.dimensions ? '. ' + plot.dimensions : ''}${plot.size_sqm ? ', ' + plot.size_sqm + ' m²' : ''}.`,
+    sku: plot.ref,
+    category: 'Residential land for sale',
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'GHS',
+      price: plot.price,
+      availability: `https://schema.org/${plot.status === 'available' ? 'InStock' : 'SoldOut'}`,
+      url: absUrl(path),
+    },
+  },
+}) %>
 <section class="section tight">
   <div class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/estates/<%= plot.estate_id %>"><%= plot.estate_name %></a> / Plot <%= plot.plot_no %></nav>

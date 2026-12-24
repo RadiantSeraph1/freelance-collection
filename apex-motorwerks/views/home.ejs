@@ -1,4 +1,18 @@
-<%- include('partials/head', { navKey: null, bodyClass: 'home' }) %>
+<%- include('partials/head', {
+  navKey: null, bodyClass: 'home',
+  metaDesc: 'Apex Motorwerks — a multi-brand car dealership in Accra. Browse Toyota, Mercedes-Benz, Jeep and Porsche inventory, see verified specifications and book a viewing.',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'AutoDealer',
+    name: site.name,
+    image: absUrl('/img/og-default.jpg'),
+    telephone: site.phone,
+    email: site.email,
+    url: origin,
+    areaServed: 'Accra, Ghana',
+    address: { '@type': 'PostalAddress', addressLocality: 'Accra', addressCountry: 'GH' },
+  },
+}) %>
 <%
   const heroPhotos = hero ? photos(hero) : [];
   const heroImg = campaign.hero_image || (hero ? hero.image_url : '');
