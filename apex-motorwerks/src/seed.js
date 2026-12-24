@@ -33,7 +33,7 @@ const VEHICLES = [
     ref: 'APX-901', make: 'Porsche', model: '911 GT3 RS', variant: 'Weissach Package', year: 2023,
     price: 0, currency: 'USD', mileage_km: 3400, body: 'coupe', transmission: 'pdk', drivetrain: 'rwd',
     fuel: 'petrol', power_ps: 525, accel: '3.2 s', top_speed: 296,
-    exterior: 'White with red centre-lock wheels', interior: 'Black Race-Tex, red stitching',
+    exterior: 'White with black centre-lock wheels', interior: 'Black Race-Tex with contrast stitching',
     description: 'The 992-generation 911 GT3 RS is Porsche’s most track-focused road car: a 4.0-litre naturally aspirated flat-six revving to 9,000 rpm, a DRS-equipped rear wing, and cooling and aerodynamics taken directly from motorsport. Presented here as a sample listing for this demonstration.',
     highlights: [
       '4.0-litre naturally aspirated flat-six, 9,000 rpm redline',
@@ -42,8 +42,8 @@ const VEHICLES = [
       'Centre-lock forged magnesium wheels',
     ].join('\n'),
     specs: GT3RS_SPECS,
-    image_url: img('gt3rs-launch'),
-    gallery: ['gt3rs-showroom', 'aero-wing', 'cockpit', 'headlight', 'louvre'].map(img).join('\n'),
+    image_url: img('gt3rs-apex'),
+    gallery: ['aero-wing', 'cockpit', 'headlight', 'louvre'].map(img).join('\n'),
     status: 'available', featured: 1,
   },
   {

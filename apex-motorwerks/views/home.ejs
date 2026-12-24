@@ -4,8 +4,11 @@
   const heroImg = campaign.hero_image || (hero ? hero.image_url : '');
   const ghost = hero ? (hero.make || '').toUpperCase() : '';
   const isGT3RS = hero && /GT3\s*RS/i.test(hero.model || '');
-  // A cut-out of the flagship exists only for the GT3 RS; other campaigns fall back to a full-bleed photo.
-  const heroCut = isGT3RS ? '/img/gt3rs-cut.png' : '';
+  // The flagship GT3 RS uses an art-directed full-bleed track photo (with a mobile crop);
+  // other campaigns fall back to a plain full-bleed photo of their hero image.
+  const heroCut = '';
+  const heroMobile = isGT3RS ? '/img/gt3rs-hero-md.jpg' : '';
+  const heroDesktop = isGT3RS ? '/img/gt3rs-hero-lg.jpg' : heroImg;
   // Performance callouts, built only from figures we actually hold for this car.
   const cells = [];
   if (hero && hero.power_ps) cells.push({ v: hero.power_ps, u: 'PS', k: 'Power', accent: true, int: true });
@@ -35,7 +38,7 @@
   </div>
   <picture class="hero-car" data-parallax>
     <source media="(max-width: 760px)" srcset="/img/gt3rs-cut-sm.png">
-    <img src="<%= heroCut %>" alt="<%= vehicleName(hero) %>" fetchpriority="high" width="1800" height="1033">
+    <img src="<%= heroCut %>" alt="<%= vehicleName(hero) %>" fetchpriority="high" width="1800" height="1071">
   </picture>
   <p class="hero-cap"><span><%= vehicleName(hero) %> · illustrative stock</span><span class="vref"><%= hero.ref %></span></p>
   <a class="scroll-hint" href="#featured" aria-label="Scroll to the featured car"><span>Scroll</span><%- icon('chevron-down') %></a>
@@ -43,10 +46,11 @@
 <% } else { %>
 <!-- Full-bleed photo campaign (non-GT3 RS flagships). -->
 <section class="hero">
-  <% if (heroImg) { %>
-    <div class="hero-media" data-parallax>
-      <img src="<%= heroImg %>" alt="<%= hero ? vehicleName(hero) : 'Featured vehicle' %>" fetchpriority="high">
-    </div>
+  <% if (heroDesktop) { %>
+    <picture class="hero-media" data-parallax>
+      <% if (heroMobile) { %><source media="(max-width: 760px)" srcset="<%= heroMobile %>"><% } %>
+      <img src="<%= heroDesktop %>" alt="<%= hero ? vehicleName(hero) : 'Featured vehicle' %>" fetchpriority="high">
+    </picture>
   <% } %>
   <div class="hero-scrim" aria-hidden="true"></div>
   <div class="container hero-inner">

@@ -204,17 +204,23 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; line-height: 1.0
 @media (prefers-reduced-motion: reduce) { .scroll-hint .icon { animation: none; } }
 
 /* --- Cut-out flagship hero: car isolated on a graphite stage, model name layered behind it --- */
-.hero-cut { background: #0c0f12; align-items: flex-end; }
+.hero-cut { background: #0b0e11; align-items: flex-end; }
+/* stage: a pool of light behind the car + a faint floor sheen at the base */
 .hero-cut .hero-spot { position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(64% 56% at 63% 48%, rgba(80,92,108,.40), rgba(12,15,18,0) 68%); }
+  background:
+    radial-gradient(72% 66% at 61% 44%, rgba(99,114,133,.54), rgba(11,14,17,0) 70%),
+    linear-gradient(to top, rgba(150,166,186,.06), rgba(11,14,17,0) 16%); }
 .hero-cut .hero-inner { z-index: 2; }
-.hero-cut .hero-title { max-width: 11ch; text-shadow: none; }
+/* oversized identifier — the car grazes its final letters without hiding the model */
+.hero-cut .hero-title { font-size: clamp(3rem, 9.6vw, 8.4rem); max-width: 13ch; text-shadow: none; }
 .hero-cut .hero-sub { color: #c7ccd2; text-shadow: none; max-width: 34ch; }
 .hero-cut .hero-claims li { color: #c7ccd2; text-shadow: none; }
 .hero-cut .hero-cap { color: var(--silver); text-shadow: none; }
-.hero-car { position: absolute; z-index: 3; right: clamp(-2.5rem, -1vw, 0rem); bottom: 0; display: block;
-  width: clamp(540px, 56vw, 1040px); pointer-events: none; will-change: transform;
-  filter: drop-shadow(0 26px 30px rgba(0,0,0,.6)); }
+/* bigger car, nudged toward centre so it sits over the headline; shadow softened
+   because the baked reflection now does the grounding */
+.hero-car { position: absolute; z-index: 3; right: clamp(-2rem, -1vw, 0rem); bottom: 0; display: block;
+  width: clamp(560px, 59vw, 1100px); pointer-events: none; will-change: transform;
+  filter: drop-shadow(0 20px 26px rgba(0,0,0,.5)); }
 .hero-car img { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) {
   .hero-cut { flex-direction: column; align-items: stretch; min-height: auto; padding-bottom: 1.8rem; }
