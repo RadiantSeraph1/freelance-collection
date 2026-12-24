@@ -34,6 +34,7 @@
   <% if (locals.jsonLd) { %><script type="application/ld+json" nonce="<%= nonce %>"><%- JSON.stringify(locals.jsonLd) %></script><% } %>
 </head>
 <body class="<%= path === '/' ? 'home' : '' %>">
+<a class="skip-link" href="#main">Skip to content</a>
 <% if (site.demo) { %><div class="demo-banner">Demonstration prepared by Radiant InnovaTech. Listings and enquiries shown are sample data; photographs are placeholders.<% if (site.temporary) { %> Changes you make here are temporary and may disappear.<% } %></div><% } %>
 <div class="utility"><div class="container">
   <span class="hide-sm"><%- icon('map-pin') %> <%= site.address %></span>
@@ -54,4 +55,4 @@
     </nav>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">

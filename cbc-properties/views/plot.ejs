@@ -23,7 +23,7 @@
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/estates/<%= plot.estate_id %>"><%= plot.estate_name %></a> / Plot <%= plot.plot_no %></nav>
     <div class="detail-layout">
       <div>
-        <div class="photo-frame"><img src="<%= plotPhoto(plot) %>" alt="Land at <%= plot.estate_name %> (placeholder photograph)"></div>
+        <div class="photo-frame"><img src="<%= plotPhoto(plot) %>" alt="Land at <%= plot.estate_name %> (placeholder photograph)" fetchpriority="high" decoding="async"></div>
         <div class="cluster mt-m"><span class="badge <%= plot.status === 'available' ? 'ok' : plot.status === 'reserved' ? 'warn' : 'plain' %>"><%= label(plot.status) %></span><span class="muted small">Ref <%= plot.ref %></span></div>
         <h1 class="mt-s"><%= plot.estate_name %> · plot <%= plot.plot_no %></h1>
         <div class="loc"><%- icon('map-pin') %> <%= plot.estate_location %></div>

@@ -33,6 +33,7 @@
   <% if (locals.jsonLd) { %><script type="application/ld+json" nonce="<%= nonce %>"><%- JSON.stringify(locals.jsonLd) %></script><% } %>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <% if (site.demo) { %><div class="demo-banner">Demonstration prepared by Radiant InnovaTech. Estates, plots, customers and payments shown are sample data.<% if (site.temporary) { %> Changes you make here are temporary and may disappear.<% } %></div><% } %>
 <div class="utility"><div class="container">
   <span class="hide-sm"><%- icon('map-pin') %> <%= site.address %></span>
@@ -52,4 +53,4 @@
     </nav>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">

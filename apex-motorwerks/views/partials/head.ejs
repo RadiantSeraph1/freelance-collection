@@ -39,6 +39,7 @@
   const featuredHref = featuredId ? ('/inventory/' + featuredId) : '/inventory';
 %>
 <body<%= typeof bodyClass !== 'undefined' ? ' class="' + bodyClass + '"' : '' %>>
+<a class="skip-link" href="#main">Skip to content</a>
 <% if (site.demo) { %><div class="demo-banner"><strong>Demonstration</strong> by Radiant InnovaTech · <%= site.name %> is a fictional dealership. Vehicles are sample listings, photography is illustrative stock, and specifications are representative manufacturer data.<% if (site.temporary) { %> Changes you make here are temporary.<% } %></div><% } %>
 <header class="site-header <%= isHome ? '' : 'pinned' %>" <%= isHome ? 'data-sticky' : '' %>>
   <div class="container bar">
@@ -59,4 +60,4 @@
   </div>
 </header>
 <div class="nav-scrim" data-nav-scrim aria-hidden="true"></div>
-<main>
+<main id="main" tabindex="-1">
