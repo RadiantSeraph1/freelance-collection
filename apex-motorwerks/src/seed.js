@@ -43,7 +43,7 @@ const VEHICLES = [
     ].join('\n'),
     specs: GT3RS_SPECS,
     image_url: img('gt3rs-apex'),
-    gallery: ['gt3rs-eng-wing', 'gt3rs-eng-front', 'gt3rs-eng-wheel'].map(img).join('\n'),
+    gallery: ['aero-wing', 'cockpit', 'headlight', 'louvre'].map(img).join('\n'),
     status: 'available', featured: 1,
   },
   {
