@@ -84,8 +84,9 @@
       <p><%= (hero.description || '').split('. ')[0] %>.</p>
     </div>
     <div class="inner">
-      <% if (heroPhotos[1] || heroImg) { %>
-        <figure class="perf-figure reveal"><img src="<%= heroPhotos[1] || heroImg %>" alt="<%= vehicleName(hero) %>" loading="lazy" width="1200" height="825"></figure>
+      <% const perfImg = isGT3RS ? '/img/gt3rs-apex-lg.jpg' : (heroPhotos[1] || heroImg); %>
+      <% if (perfImg) { %>
+        <figure class="perf-figure reveal"><img src="<%= perfImg %>" alt="<%= vehicleName(hero) %>" loading="lazy" width="1200" height="825"></figure>
       <% } %>
       <div class="reveal d1" data-countup>
         <% if (cells.length) { %>
@@ -113,16 +114,16 @@
     </div>
     <div class="eng-grid">
       <figure class="eng-fig eng-main reveal">
-        <img src="/img/aero-wing-lg.jpg" alt="Rear wing of the 911 GT3 RS" loading="lazy" width="1200" height="900">
-        <figcaption><div class="cap-k">Aerodynamics</div><div class="cap-t">DRS active rear wing — up to 860 kg of downforce.</div></figcaption>
+        <img src="/img/gt3rs-eng-main-lg.jpg" alt="Swan-neck rear wing of the 911 GT3 RS on track" loading="lazy" width="1100" height="1416">
+        <figcaption><div class="cap-k">Aerodynamics</div><div class="cap-t">Swan-neck rear wing and a flat underbody — up to 860 kg of downforce.</div></figcaption>
       </figure>
       <figure class="eng-fig eng-detail reveal d1">
-        <img src="/img/louvre-lg.jpg" alt="Wheel-arch louvres of the 911 GT3 RS" loading="lazy" width="900" height="560">
-        <figcaption><div class="cap-k">Cooling</div><div class="cap-t">Wheel-arch louvres release pressure over the front axle.</div></figcaption>
+        <img src="/img/gt3rs-eng-front-lg.jpg" alt="NACA-duct bonnet of the 911 GT3 RS" loading="lazy" width="900" height="560">
+        <figcaption><div class="cap-k">Cooling</div><div class="cap-t">NACA-duct bonnet channels air straight to the front brakes.</div></figcaption>
       </figure>
       <figure class="eng-fig eng-detail offset reveal d2">
-        <img src="/img/cockpit-lg.jpg" alt="Cockpit of the 911 GT3 RS" loading="lazy" width="900" height="560">
-        <figcaption><div class="cap-k">Cockpit</div><div class="cap-t">Driver-focused, in Race-Tex, with the controls that matter.</div></figcaption>
+        <img src="/img/gt3rs-eng-wheel-lg.jpg" alt="Centre-lock wheel and brake of the 911 GT3 RS" loading="lazy" width="900" height="560">
+        <figcaption><div class="cap-k">Brakes &amp; wheels</div><div class="cap-t">Centre-lock forged wheels over carbon-ceramic discs.</div></figcaption>
       </figure>
     </div>
   </div>
