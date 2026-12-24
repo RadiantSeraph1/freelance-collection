@@ -175,7 +175,7 @@ function createApp(options = {}) {
       name: clean(req.body.name, 100), phone: clean(req.body.phone, 30),
       email: clean(req.body.email, 120), message: clean(req.body.message, 2000),
     };
-    if (clean(req.body.website)) return res.redirect('/enquiries/thanks'); // honeypot
+    if (clean(req.body.website)) return res.redirect(303, '/enquiries/thanks'); // honeypot
 
     const errors = [];
     if (form.name.length < 2) errors.push('Please enter your name.');
@@ -189,7 +189,7 @@ function createApp(options = {}) {
     }
     db.prepare("INSERT INTO enquiries (vehicle_id, name, phone, email, message, source, next_follow_up) VALUES (?, ?, ?, ?, ?, 'website', date('now'))")
       .run(vehicle ? vehicle.id : null, form.name, form.phone, form.email, form.message);
-    res.redirect('/enquiries/thanks');
+    res.redirect(303, '/enquiries/thanks');
   });
 
   app.get('/enquiries/thanks', (req, res) => {
@@ -209,7 +209,7 @@ function createApp(options = {}) {
       return res.status(401).render('admin/login', { title: 'Staff sign in', error: 'Wrong username or password.' });
     }
     res.startSession(user.username);
-    res.redirect('/admin');
+    res.redirect(303, '/admin');
   });
 
   const admin = express.Router();
@@ -239,7 +239,7 @@ function createApp(options = {}) {
     next();
   });
 
-  admin.post('/logout', (req, res) => { res.endSession(); res.redirect('/'); });
+  admin.post('/logout', (req, res) => { res.endSession(); res.redirect(303, '/'); });
 
   admin.get('/', (req, res) => {
     const open = OPEN_STATUSES.map(() => '?').join(',');
@@ -298,7 +298,7 @@ function createApp(options = {}) {
         VALUES (1, @vehicle_id, @eyebrow, @headline, @subhead, @cta_label, @claims, @hero_image, datetime('now'))
         ON CONFLICT(id) DO UPDATE SET vehicle_id=@vehicle_id, eyebrow=@eyebrow, headline=@headline, subhead=@subhead,
           cta_label=@cta_label, claims=@claims, hero_image=@hero_image, updated_at=datetime('now')`).run(data);
-      res.redirect('/admin/campaign?saved=1');
+      res.redirect(303, '/admin/campaign?saved=1');
     } catch (err) { next(err); }
   });
 
@@ -372,7 +372,7 @@ function createApp(options = {}) {
       db.prepare(`INSERT INTO vehicles (ref, make, model, variant, year, price, currency, mileage_km, body, transmission, drivetrain, fuel, power_ps, accel, top_speed, exterior, interior, description, highlights, specs, image_url, gallery, status, featured)
         VALUES (@ref, @make, @model, @variant, @year, @price, @currency, @mileage_km, @body, @transmission, @drivetrain, @fuel, @power_ps, @accel, @top_speed, @exterior, @interior, @description, @highlights, @specs, @image_url, @gallery, @status, @featured)`)
         .run(record);
-      res.redirect('/admin/vehicles');
+      res.redirect(303, '/admin/vehicles');
     } catch (err) { next(err); }
   });
 
@@ -394,13 +394,13 @@ function createApp(options = {}) {
       if (img.errors.length) return vehicleForm(res, full, img.errors, 400);
       db.prepare(`UPDATE vehicles SET make=?, model=?, variant=?, year=?, price=?, currency=?, mileage_km=?, body=?, transmission=?, drivetrain=?, fuel=?, power_ps=?, accel=?, top_speed=?, exterior=?, interior=?, description=?, highlights=?, image_url=?, gallery=?, status=?, featured=? WHERE id=?`)
         .run(full.make, full.model, full.variant, full.year, full.price, full.currency, full.mileage_km, full.body, full.transmission, full.drivetrain, full.fuel, full.power_ps, full.accel, full.top_speed, full.exterior, full.interior, full.description, full.highlights, full.image_url, full.gallery, full.status, full.featured, existing.id);
-      res.redirect('/admin/vehicles');
+      res.redirect(303, '/admin/vehicles');
     } catch (err) { next(err); }
   });
 
   admin.post('/vehicles/:id/delete', (req, res) => {
     db.prepare('DELETE FROM vehicles WHERE id = ?').run(intOrNull(req.params.id));
-    res.redirect('/admin/vehicles');
+    res.redirect(303, '/admin/vehicles');
   });
 
   // Enquiries
@@ -444,7 +444,7 @@ function createApp(options = {}) {
     const result = db.prepare(`INSERT INTO enquiries (vehicle_id, name, phone, email, message, source, assigned_to, next_follow_up)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(vehicle ? vehicle.id : null, form.name, form.phone, form.email, form.message, form.source, form.assigned_to, form.next_follow_up);
-    res.redirect(`/admin/enquiries/${result.lastInsertRowid}`);
+    res.redirect(303, `/admin/enquiries/${result.lastInsertRowid}`);
   });
 
   admin.get('/enquiries/:id', (req, res, next) => {
@@ -467,7 +467,7 @@ function createApp(options = {}) {
     if (note || changed) {
       db.prepare('INSERT INTO enquiry_notes (enquiry_id, note, author) VALUES (?, ?, ?)').run(enquiry.id, `${changed}${note}`.trim(), req.session.user);
     }
-    res.redirect(`/admin/enquiries/${enquiry.id}`);
+    res.redirect(303, `/admin/enquiries/${enquiry.id}`);
   });
 
   app.use('/admin', admin);

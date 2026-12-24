@@ -23,7 +23,7 @@ test.after(() => server.close());
 
 async function login() {
   const res = await fetch(`${base}/admin/login`, form({ username: 'admin', password: 'test-pass' }));
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   const cookie = res.headers.get('set-cookie').split(';')[0];
   const page = await (await fetch(`${base}/admin`, { headers: { cookie } })).text();
   const csrf = page.match(/name="_csrf" value="([0-9a-f]+)"/)[1];
@@ -72,7 +72,7 @@ test('public enquiry creates a record that reaches the dashboard', async () => {
   const gt3 = db.prepare("SELECT id FROM vehicles WHERE ref='APX-901'").get();
   const before = db.prepare('SELECT COUNT(*) AS n FROM enquiries').get().n;
   const res = await fetch(`${base}/enquiries`, form({ vehicle_id: gt3.id, name: 'Test Buyer', phone: '+233200000001', message: 'Viewing please' }));
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   assert.match(res.headers.get('location'), /thanks/);
   const after = db.prepare('SELECT COUNT(*) AS n FROM enquiries').get().n;
   assert.equal(after, before + 1);
@@ -98,7 +98,7 @@ test('staff can create a vehicle', async () => {
   const res = await fetch(`${base}/admin/vehicles`, {
     ...form({ _csrf: csrf, make: 'Porsche', model: '718 Cayman GT4', year: '2022', body: 'coupe', transmission: 'manual', drivetrain: 'rwd', fuel: 'petrol', power_ps: '420', status: 'available', _headers: { cookie } }),
   });
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   const row = db.prepare("SELECT * FROM vehicles WHERE model = '718 Cayman GT4'").get();
   assert.ok(row, 'vehicle was inserted');
   assert.match(row.ref, /^APX-\d+$/);
@@ -117,7 +117,7 @@ test('staff can edit a vehicle and remove a gallery photo', async () => {
       status: v.status, remove_gallery: removeOne, _headers: { cookie },
     }),
   });
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   const after = db.prepare('SELECT gallery FROM vehicles WHERE id = ?').get(v.id).gallery.split('\n').filter(Boolean);
   assert.equal(after.length, gallery.length - 1);
   assert.ok(!after.includes(removeOne));
@@ -129,7 +129,7 @@ test('staff can update an enquiry status and it persists with a note', async () 
   const res = await fetch(`${base}/admin/enquiries/${e.id}`, {
     ...form({ _csrf: csrf, status: 'contacted', assigned_to: 'Sam', note: 'Called back', _headers: { cookie } }),
   });
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   const updated = db.prepare('SELECT * FROM enquiries WHERE id = ?').get(e.id);
   assert.equal(updated.status, 'contacted');
   const notes = db.prepare('SELECT * FROM enquiry_notes WHERE enquiry_id = ?').all(e.id);
@@ -146,7 +146,7 @@ test('staff can change the flagship campaign and the home hero follows', async (
       claims: 'Low running costs\nEasy to service', _headers: { cookie },
     }),
   });
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 303);
   const home = await (await fetch(`${base}/`)).text();
   assert.match(home, /Deal of the month/);
   assert.match(home, /Toyota Corolla/);
