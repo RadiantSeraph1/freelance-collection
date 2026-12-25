@@ -44,7 +44,7 @@
 
     <div class="vd-grid">
       <div class="vd-main">
-        <h1><%= vehicle.make %> <%= vehicle.model %></h1>
+        <h1 class="word-reveal" data-word-reveal><%= vehicle.make %> <%= vehicle.model %></h1>
         <p class="vd-sub"><%= vehicle.year %><% if (vehicle.variant) { %> · <%= vehicle.variant %><% } %><% if (vehicle.exterior) { %> · <%= vehicle.exterior %><% } %><% if (vehicle.mileage_km != null) { %> · <%= mileage(vehicle.mileage_km) %><% } %></p>
 
         <% if (hl.length) { %>
@@ -110,8 +110,8 @@
 <% if (similar && similar.length) { %>
 <section class="band paper">
   <div class="container">
-    <div class="sec-head"><p class="eyebrow">Also in stock</p><h2 class="h2-sm">You might also consider</h2></div>
-    <div class="veh-grid">
+    <div class="sec-head reveal"><p class="eyebrow">Also in stock</p><h2 class="h2-sm">You might also consider</h2></div>
+    <div class="veh-grid reveal">
       <% similar.forEach(function (v) { %><%- include('partials/veh-card', { v: v }) %><% }); %>
     </div>
   </div>
