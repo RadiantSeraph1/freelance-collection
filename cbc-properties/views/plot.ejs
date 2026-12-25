@@ -25,7 +25,7 @@
       <div>
         <div class="photo-frame"><img src="<%= plotPhoto(plot) %>" alt="Land at <%= plot.estate_name %> (placeholder photograph)" fetchpriority="high" decoding="async"></div>
         <div class="cluster mt-m"><span class="badge <%= plot.status === 'available' ? 'ok' : plot.status === 'reserved' ? 'warn' : 'plain' %>"><%= label(plot.status) %></span><span class="muted small">Ref <%= plot.ref %></span></div>
-        <h1 class="mt-s"><%= plot.estate_name %> · plot <%= plot.plot_no %></h1>
+        <h1 class="mt-s word-reveal" data-word-reveal><%= plot.estate_name %> · plot <%= plot.plot_no %></h1>
         <div class="loc"><%- icon('map-pin') %> <%= plot.estate_location %></div>
         <p class="price-xl mt-m"><%= money(plot.price) %></p>
         <div class="facts">
@@ -67,7 +67,7 @@
 <% if (neighbours && neighbours.length) { %>
 <section class="section alt"><div class="container">
   <div class="section-head"><h2>Other available plots in <%= plot.estate_name %></h2></div>
-  <div class="grid grid-3"><% neighbours.forEach((p) => { %><%- include('partials/plot-card', { p }) %><% }) %></div>
+  <div class="grid grid-3 reveal"><% neighbours.forEach((p) => { %><%- include('partials/plot-card', { p }) %><% }) %></div>
 </div></section>
 <% } %>
 <%- include('partials/foot') %>
