@@ -194,3 +194,11 @@ body.home main > .hero-xl:first-child { margin-top: 0; }
 /* Keyboard skip-to-content link */
 .skip-link{position:absolute;left:8px;top:-52px;z-index:1000;background:#111;color:#fff;padding:.6rem 1rem;border-radius:6px;font-weight:600;transition:top .15s ease;}
 .skip-link:focus{top:8px;}
+
+/* Stop iOS Safari auto-zooming when a form field is tapped. iOS zooms the
+   viewport whenever a focused control is under 16px; on phones these controls
+   compute well below that, so force 16px there. !important is needed to beat
+   the various inherited and class-set sizes (e.g. hero/filter selects). */
+@media (max-width: 760px) {
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
+}
