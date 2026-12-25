@@ -363,6 +363,17 @@ section { position: relative; }
 .filter-form .search-ico .icon { width: 16px; height: 16px; }
 .filter-form .search-go { display: none; margin-left: .4rem; background: var(--night-2); border: 1px solid var(--night-line); color: var(--cloud); border-radius: var(--radius); padding: .55rem .9rem; font-size: .84rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .filter-form .search-go:hover { border-color: var(--accent); color: #fff; }
+/* typeahead suggestions dropdown */
+.search-suggest {
+  position: absolute; top: calc(100% + .4rem); left: 0; right: 0; z-index: 80; margin: 0; padding: .35rem;
+  list-style: none; background: #14171c; border: 1px solid var(--night-line); border-radius: var(--radius);
+  box-shadow: 0 24px 60px rgba(0,0,0,.55); max-height: 320px; overflow-y: auto;
+}
+.search-suggest[hidden] { display: none; }
+.search-suggest .suggest-opt {
+  padding: .6rem .7rem; border-radius: calc(var(--radius) - 2px); color: var(--cloud); font-size: .9rem; cursor: pointer;
+}
+.search-suggest .suggest-opt:hover, .search-suggest .suggest-opt.is-active { background: var(--night-2); color: #fff; }
 .filter-form select { appearance: none; padding-right: 2rem; }
 .filter-form .field.sel::after { content: ''; position: absolute; right: .7rem; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--mist); border-bottom: 2px solid var(--mist); transform: translateY(-65%) rotate(45deg); pointer-events: none; }
 .filter-apply { white-space: nowrap; }

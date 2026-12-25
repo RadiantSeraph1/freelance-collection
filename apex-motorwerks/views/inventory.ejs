@@ -21,8 +21,12 @@
       <!-- Search is always visible, on every screen size -->
       <div class="field search">
         <span class="search-ico" aria-hidden="true"><%- icon('search') %></span>
-        <input type="search" name="q" placeholder="Search make, model or ref…" value="<%= f.q %>" aria-label="Search inventory">
+        <input type="search" name="q" placeholder="Search make, model or ref…" value="<%= f.q %>"
+          aria-label="Search inventory" autocomplete="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-controls="search-suggest" aria-autocomplete="list"
+          data-search-input>
         <button class="search-go" type="submit" aria-label="Search">Search</button>
+        <ul class="search-suggest" id="search-suggest" role="listbox" aria-label="Suggestions" data-search-suggest hidden></ul>
       </div>
       <!-- "Filters" opens the advanced drawer on mobile; inline on desktop -->
       <input type="checkbox" id="filter-open" class="filter-cb" aria-hidden="true">
@@ -82,5 +86,7 @@
     <% } %>
   </div>
 </section>
+
+<script type="application/json" id="search-index" nonce="<%= nonce %>"><%- JSON.stringify(searchIndex || []) %></script>
 
 <%- include('partials/foot') %>

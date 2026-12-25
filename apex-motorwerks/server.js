@@ -167,14 +167,30 @@ function createApp(options = {}) {
     const where = ["status != 'sold'"];
     const params = [];
     const add = (sql, ...p) => { where.push(sql); params.push(...p); };
-    if (f.q) add('(make LIKE ? OR model LIKE ? OR variant LIKE ? OR ref LIKE ? OR exterior LIKE ?)', ...Array(5).fill(`%${f.q}%`));
+    // Token search: every word must match some field, so "porsche gt3" works.
+    if (f.q) {
+      f.q.split(/\s+/).filter(Boolean).slice(0, 6).forEach((tok) => {
+        add('(make LIKE ? OR model LIKE ? OR variant LIKE ? OR ref LIKE ? OR exterior LIKE ? OR CAST(year AS TEXT) LIKE ?)',
+          ...Array(6).fill(`%${tok}%`));
+      });
+    }
     if (f.make) add('make = ?', f.make);
     if (f.body) add('body = ?', f.body);
     if (f.transmission) add('transmission = ?', f.transmission);
     const order = { newest: 'featured DESC, created_at DESC, id DESC', year_desc: 'year DESC', year_asc: 'year ASC', power_desc: 'power_ps DESC' }[f.sort];
     const vehicles = db.prepare(`SELECT * FROM vehicles WHERE ${where.join(' AND ')} ORDER BY ${order}`).all(...params);
     const total = db.prepare("SELECT COUNT(*) AS n FROM vehicles WHERE status != 'sold'").get().n;
-    res.render('inventory', { title: 'Inventory', vehicles, f, total, makes, BODIES, TRANSMISSIONS });
+    // Typeahead index: brand + full car names, deduped, for client-side suggestions.
+    const idxRows = db.prepare("SELECT make, model, variant, year FROM vehicles WHERE status != 'sold'").all();
+    const idxSet = new Set();
+    idxRows.forEach((r) => {
+      if (r.make) idxSet.add(r.make);
+      if (r.make && r.model) idxSet.add(`${r.make} ${r.model}`.trim());
+      const full = [r.make, r.model, r.variant].filter(Boolean).join(' ').trim();
+      if (full) idxSet.add(full);
+    });
+    const searchIndex = [...idxSet].sort();
+    res.render('inventory', { title: 'Inventory', vehicles, f, total, makes, BODIES, TRANSMISSIONS, searchIndex });
   });
 
   const similarTo = (v) => db.prepare(`SELECT * FROM vehicles WHERE status != 'sold' AND id != ?

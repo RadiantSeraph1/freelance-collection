@@ -181,4 +181,85 @@
   [].slice.call(document.querySelectorAll('form[data-confirm]')).forEach(function (f) {
     f.addEventListener('submit', function (e) { if (!window.confirm(f.getAttribute('data-confirm'))) e.preventDefault(); });
   });
+
+  /* ---- Inventory search typeahead (progressive enhancement) ----
+     Suggests matching cars from an embedded index as the user types. Plain
+     search still works with this disabled; nothing here is required to search. */
+  var sInput = document.querySelector('[data-search-input]');
+  var sList = document.querySelector('[data-search-suggest]');
+  var sData = document.getElementById('search-index');
+  if (sInput && sList && sData) {
+    var index = [];
+    try { index = JSON.parse(sData.textContent) || []; } catch (e) { index = []; }
+    var active = -1;      // index of highlighted option
+    var items = [];       // current suggestion strings
+
+    function norm(s) { return (s || '').toLowerCase().trim(); }
+
+    function match(q) {
+      var toks = norm(q).split(/\s+/).filter(Boolean);
+      if (!toks.length) return [];
+      var scored = [];
+      index.forEach(function (term) {
+        var lt = term.toLowerCase();
+        if (toks.every(function (t) { return lt.indexOf(t) !== -1; })) {
+          // rank: whole-string prefix match first, then shorter terms
+          var rank = lt.indexOf(toks[0]) === 0 ? 0 : 1;
+          scored.push([rank, term.length, term]);
+        }
+      });
+      scored.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : 1); });
+      return scored.slice(0, 6).map(function (x) { return x[2]; });
+    }
+
+    function close() {
+      sList.hidden = true;
+      sList.textContent = '';
+      sInput.setAttribute('aria-expanded', 'false');
+      sInput.removeAttribute('aria-activedescendant');
+      active = -1; items = [];
+    }
+
+    function render(q) {
+      items = match(q);
+      sList.textContent = '';
+      active = -1;
+      if (!items.length) { close(); return; }
+      items.forEach(function (term, i) {
+        var li = document.createElement('li');
+        li.className = 'suggest-opt';
+        li.id = 'suggest-opt-' + i;
+        li.setAttribute('role', 'option');
+        li.textContent = term;
+        li.addEventListener('mousedown', function (e) { e.preventDefault(); choose(term); });
+        sList.appendChild(li);
+      });
+      sList.hidden = false;
+      sInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function highlight() {
+      [].slice.call(sList.children).forEach(function (li, i) {
+        if (i === active) { li.classList.add('is-active'); sInput.setAttribute('aria-activedescendant', li.id); }
+        else li.classList.remove('is-active');
+      });
+    }
+
+    function choose(term) {
+      sInput.value = term;
+      close();
+      if (sInput.form) sInput.form.submit();
+    }
+
+    sInput.addEventListener('input', function () { render(sInput.value); });
+    sInput.addEventListener('focus', function () { if (sInput.value.trim()) render(sInput.value); });
+    sInput.addEventListener('keydown', function (e) {
+      if (sList.hidden) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % items.length; highlight(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % items.length; highlight(); }
+      else if (e.key === 'Enter') { if (active >= 0) { e.preventDefault(); choose(items[active]); } }
+      else if (e.key === 'Escape') { close(); }
+    });
+    sInput.addEventListener('blur', function () { window.setTimeout(close, 120); });
+  }
 })();
