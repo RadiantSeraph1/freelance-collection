@@ -202,3 +202,13 @@ body.home main > .hero-xl:first-child { margin-top: 0; }
 @media (max-width: 760px) {
   input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
 }
+
+/* ===== Cinematic statement showpiece (CSP-safe scroll parallax) ===== */
+.statement.cinematic { position: relative; overflow: clip; padding-block: clamp(5.5rem, 16vh, 11rem); }
+.statement.cinematic > img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); will-change: transform; }
+.statement.cinematic::before { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(120% 90% at 50% 50%, rgba(8,8,9,.58) 0%, rgba(8,8,9,.72) 60%, rgba(8,8,9,.8) 100%),
+  linear-gradient(180deg, rgba(8,8,9,.6) 0%, rgba(8,8,9,.42) 45%, rgba(8,8,9,.72) 100%); }
+.statement.cinematic .container { position: relative; z-index: 1; }
+.statement.cinematic h2, .statement.cinematic p { text-shadow: 0 1px 30px rgba(0,0,0,.5); }
+@media (prefers-reduced-motion: reduce) { .statement.cinematic > img.cover { transform: scale(1.06) !important; } }

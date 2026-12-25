@@ -17,7 +17,7 @@
   <img class="cover" src="/img/villa-pool-modern-lg.jpg" alt="" fetchpriority="high">
   <div class="container">
     <span class="eyebrow">Architectural homes · Accra</span>
-    <h1>Residences for a life well lived.</h1>
+    <h1 class="word-reveal" data-word-reveal>Residences for a life well lived.</h1>
     <p class="lead">A curated collection of exceptional homes and land across Accra — considered architecture, and a private viewing whenever you are ready.</p>
     <div class="hero-actions">
       <a class="btn light" href="/properties?listing=sale">Explore properties</a>
@@ -37,7 +37,7 @@
 
 <section class="section">
   <div class="container">
-    <div class="section-head reveal"><span class="eyebrow">The collection</span><h2>Featured residences</h2></div>
+    <div class="section-head reveal"><span class="eyebrow"><span class="sec-num">01</span>The collection</span><h2>Featured residences</h2></div>
     <% featured.slice(0, 3).forEach((p) => { %>
     <article class="feature-row reveal">
       <a class="feature-media" href="/properties/<%= p.id %>" aria-label="<%= p.title %>">
@@ -65,17 +65,18 @@
   </div>
 </section>
 
-<section class="statement">
-  <div class="container reveal">
+<section class="statement cinematic" data-cine>
+  <img class="cover" src="/img/villa-dusk-lg.jpg" alt="" loading="lazy">
+  <div class="container">
     <span class="eyebrow">Why Aurelia</span>
-    <h2>A small, considered collection — presented with the care each home deserves.</h2>
+    <h2 class="word-reveal" data-word-reveal>A small, considered collection — presented with the care each home deserves.</h2>
     <p>Rather than list everything, we focus on a handful of homes and land across Accra, with proper photographs, clear specifications and a private viewing arranged whenever you're ready.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="container">
-    <div class="section-head reveal"><span class="eyebrow">Neighbourhoods</span><h2>Where you'll live</h2></div>
+    <div class="section-head reveal"><span class="eyebrow"><span class="sec-num">02</span>Neighbourhoods</span><h2>Where you'll live</h2></div>
     <div class="grid grid-4 reveal">
       <% [['East Legon', 'gh-neigh1', 'Family homes and new estates'], ['Cantonments', 'gh-office', 'Close to embassies and the airport'], ['Osu', 'gh-osu', 'Restaurants, nightlife and the coast'], ['Spintex', 'gh-aerial-interchange', 'Good value, easy road links']].forEach(([name, photo, blurb]) => { %>
       <a class="area-tile" href="/properties?location=<%= encodeURIComponent(name) %>">
@@ -98,7 +99,7 @@
 <section class="cta-band">
   <img src="/img/ld-estate-aerial-lg.jpg" alt="" loading="lazy">
   <div class="container">
-    <div><h2>Looking for land to build on?</h2><p>Serviced, registered plots in planned estates around Accra.</p></div>
+    <div><h2 class="word-reveal" data-word-reveal>Looking for land to build on?</h2><p>Serviced, registered plots in planned estates around Accra.</p></div>
     <a class="btn light" href="/properties?type=land">See available land</a>
   </div>
 </section>

@@ -164,4 +164,21 @@
     }
   }
 
+
+  /* ---- Cinematic statement parallax (showpiece, CSP-safe CSSOM) ---- */
+  var _cine = document.querySelector('[data-cine] > img.cover');
+  if (_cine && !_rm) {
+    var _cineSec = _cine.parentElement;
+    var _onCine = function () {
+      var r = _cineSec.getBoundingClientRect();
+      var vh = window.innerHeight || 1;
+      var prog = (r.top + r.height / 2 - vh / 2) / vh;
+      if (prog > 1) prog = 1; else if (prog < -1) prog = -1;
+      _cine.style.transform = 'translate3d(0,' + (prog * 6).toFixed(2) + '%,0) scale(1.14)';
+    };
+    window.addEventListener('scroll', _onCine, { passive: true });
+    window.addEventListener('resize', _onCine, { passive: true });
+    _onCine();
+  }
+
 })();
