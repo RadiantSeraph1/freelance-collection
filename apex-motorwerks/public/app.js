@@ -181,9 +181,4 @@
   [].slice.call(document.querySelectorAll('form[data-confirm]')).forEach(function (f) {
     f.addEventListener('submit', function (e) { if (!window.confirm(f.getAttribute('data-confirm'))) e.preventDefault(); });
   });
-
-  /* ---- Close the CSS-only mobile filter drawer after choosing (optional nicety) ---- */
-  var filterDone = document.querySelector('[data-filter-done]');
-  var filterCb = document.getElementById('filter-open');
-  if (filterDone && filterCb) filterDone.addEventListener('click', function () { filterCb.checked = false; });
 })();

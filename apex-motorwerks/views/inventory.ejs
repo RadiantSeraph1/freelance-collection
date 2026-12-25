@@ -4,6 +4,7 @@
 }) %>
 <%
   const active = f.q || f.make || f.body || f.transmission || f.sort !== 'newest';
+  const advanced = f.make || f.body || f.transmission || f.sort !== 'newest';
   const sel = (a, b) => (a === b ? 'selected' : '');
 %>
 <section class="page-head">
@@ -16,42 +17,53 @@
 
 <div class="toolbar">
   <div class="container row">
-    <input type="checkbox" id="filter-open" class="filter-cb" aria-hidden="true">
-    <label class="filter-open-btn" for="filter-open"><%- icon('sliders-horizontal') %> Filters</label>
     <form class="filter-form" method="get" action="/inventory">
-      <div class="field"><input type="search" name="q" placeholder="Search make, model or ref…" value="<%= f.q %>" aria-label="Search"></div>
-      <div class="field sel">
-        <select name="make" aria-label="Make">
-          <option value="">All makes</option>
-          <% makes.forEach(function (m) { %><option value="<%= m %>" <%= sel(f.make, m) %>><%= m %></option><% }); %>
-        </select>
+      <!-- Search is always visible, on every screen size -->
+      <div class="field search">
+        <span class="search-ico" aria-hidden="true"><%- icon('search') %></span>
+        <input type="search" name="q" placeholder="Search make, model or ref…" value="<%= f.q %>" aria-label="Search inventory">
+        <button class="search-go" type="submit" aria-label="Search">Search</button>
       </div>
-      <div class="field sel">
-        <select name="body" aria-label="Body style">
-          <option value="">All body styles</option>
-          <% BODIES.forEach(function (b) { %><option value="<%= b %>" <%= sel(f.body, b) %>><%= label(b) %></option><% }); %>
-        </select>
+      <!-- "Filters" opens the advanced drawer on mobile; inline on desktop -->
+      <input type="checkbox" id="filter-open" class="filter-cb" aria-hidden="true">
+      <label class="filter-open-btn" for="filter-open"><%- icon('sliders-horizontal') %> Filters<% if (advanced) { %> <span class="filter-dot" aria-hidden="true"></span><% } %></label>
+      <div class="filter-advanced">
+        <div class="filter-advanced-head">
+          <span>Filter &amp; sort</span>
+          <label class="filter-x" for="filter-open" aria-label="Close filters"><%- icon('x') %></label>
+        </div>
+        <div class="field sel">
+          <select name="make" aria-label="Make">
+            <option value="">All makes</option>
+            <% makes.forEach(function (m) { %><option value="<%= m %>" <%= sel(f.make, m) %>><%= m %></option><% }); %>
+          </select>
+        </div>
+        <div class="field sel">
+          <select name="body" aria-label="Body style">
+            <option value="">All body styles</option>
+            <% BODIES.forEach(function (b) { %><option value="<%= b %>" <%= sel(f.body, b) %>><%= label(b) %></option><% }); %>
+          </select>
+        </div>
+        <div class="field sel">
+          <select name="transmission" aria-label="Gearbox">
+            <option value="">All gearboxes</option>
+            <% TRANSMISSIONS.forEach(function (t) { %><option value="<%= t %>" <%= sel(f.transmission, t) %>><%= label(t) %></option><% }); %>
+          </select>
+        </div>
+        <div class="field sel">
+          <select name="sort" aria-label="Sort">
+            <option value="newest" <%= sel(f.sort,'newest') %>>Featured first</option>
+            <option value="year_desc" <%= sel(f.sort,'year_desc') %>>Year: newest</option>
+            <option value="year_asc" <%= sel(f.sort,'year_asc') %>>Year: oldest</option>
+            <option value="power_desc" <%= sel(f.sort,'power_desc') %>>Most powerful</option>
+          </select>
+        </div>
+        <button class="btn sm filter-apply" type="submit">Show results</button>
       </div>
-      <div class="field sel">
-        <select name="transmission" aria-label="Gearbox">
-          <option value="">All gearboxes</option>
-          <% TRANSMISSIONS.forEach(function (t) { %><option value="<%= t %>" <%= sel(f.transmission, t) %>><%= label(t) %></option><% }); %>
-        </select>
-      </div>
-      <div class="field sel">
-        <select name="sort" aria-label="Sort">
-          <option value="newest" <%= sel(f.sort,'newest') %>>Featured first</option>
-          <option value="year_desc" <%= sel(f.sort,'year_desc') %>>Year: newest</option>
-          <option value="year_asc" <%= sel(f.sort,'year_asc') %>>Year: oldest</option>
-          <option value="power_desc" <%= sel(f.sort,'power_desc') %>>Most powerful</option>
-        </select>
-      </div>
-      <button class="btn sm" type="submit">Apply</button>
-      <button class="btn sm ghost filter-done" type="button" data-filter-done>Done</button>
+      <label class="filter-scrim" for="filter-open" aria-hidden="true"></label>
     </form>
-    <label class="filter-scrim" for="filter-open" aria-hidden="true"></label>
     <span class="count"><%= vehicles.length %> <%= vehicles.length === 1 ? 'car' : 'cars' %></span>
-    <% if (active) { %><a class="filter-reset" href="/inventory">Reset</a><% } %>
+    <% if (active) { %><a class="filter-reset" href="/inventory">Reset all</a><% } %>
   </div>
 </div>
 
