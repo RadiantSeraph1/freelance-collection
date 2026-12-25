@@ -579,6 +579,26 @@ html.js .reveal.show-all.d3, html.js .reveal.show-all.d4 { opacity: 1; transform
   html.js .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 
+/* ============================================================================
+   Staggered word reveal — editorial headline motion (enhancement only)
+   Words animate in one by one; fully legible with JS absent/blocked.
+   ========================================================================== */
+.word-reveal { visibility: visible; text-wrap: balance; }
+/* hide only once JS is present, before the splitter has run */
+html.js .word-reveal[data-word-reveal]:not(.is-ready) { opacity: 0; }
+html.js .word-reveal__word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.5em, 0);
+  transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1);
+  transition-delay: calc(var(--word-index) * .07s);
+}
+html.js .word-reveal.is-visible .word-reveal__word { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.js .word-reveal[data-word-reveal]:not(.is-ready) { opacity: 1; }
+  html.js .word-reveal__word { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
 /* Keyboard skip-to-content link */
 .skip-link{position:absolute;left:8px;top:-52px;z-index:1000;background:#111;color:#fff;padding:.6rem 1rem;border-radius:6px;font-weight:600;transition:top .15s ease;}
 .skip-link:focus{top:8px;}

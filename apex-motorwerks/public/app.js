@@ -60,6 +60,48 @@
     }
   }
 
+  /* ---- Staggered word reveal on editorial headlines (enhancement only) ----
+     Splits plain-text headings into word spans that rise in one by one. Fully
+     legible with JS absent (no html.js → no hidden state). Reduced motion and a
+     safety net guarantee words never stay invisible. */
+  var wordReveals = [].slice.call(document.querySelectorAll('[data-word-reveal]'));
+  function splitWords(el) {
+    if (el.getAttribute('data-wr-ready') === 'true') return;
+    var text = el.textContent || '';
+    var parts = text.split(/(\s+)/);
+    var idx = 0;
+    el.textContent = '';
+    el.setAttribute('aria-label', text.trim());
+    parts.forEach(function (part) {
+      if (!part.trim()) { el.appendChild(document.createTextNode(part)); return; }
+      var w = document.createElement('span');
+      w.className = 'word-reveal__word';
+      w.setAttribute('aria-hidden', 'true');
+      w.style.setProperty('--word-index', idx);
+      w.textContent = part;
+      el.appendChild(w);
+      idx += 1;
+    });
+    el.setAttribute('data-wr-ready', 'true');
+    el.classList.add('is-ready');
+  }
+  if (wordReveals.length) {
+    if (reduce || !('IntersectionObserver' in window)) {
+      wordReveals.forEach(function (el) { el.classList.add('is-ready', 'is-visible'); });
+    } else {
+      var wio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('is-visible'); wio.unobserve(en.target); }
+        });
+      }, { threshold: 0.2, rootMargin: '0px 0px -10% 0px' });
+      wordReveals.forEach(function (el) { splitWords(el); wio.observe(el); });
+      // Safety net: never leave words hidden (blocked observer, full-page capture).
+      window.setTimeout(function () {
+        wordReveals.forEach(function (el) { el.classList.add('is-visible'); });
+      }, 1600);
+    }
+  }
+
   /* ---- Signature scene: performance numbers count up as they arrive ---- */
   function runCountUps() {
     if (reduce) return;
