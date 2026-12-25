@@ -33,7 +33,7 @@
     <div class="detail-layout">
       <div>
         <div class="cluster"><span class="tag"><%= label(property.listing) %></span><span class="badge <%= property.status === 'available' ? 'ok' : 'warn' %>"><%= label(property.status) %></span><span class="muted small">Ref <%= property.ref %></span></div>
-        <h1 class="mt-s"><%= property.title %></h1>
+        <h1 class="mt-s word-reveal" data-word-reveal><%= property.title %></h1>
         <div class="loc"><%- icon('map-pin') %> <%= property.location %>, Accra</div>
         <p class="price-xl mt-m"><%= money(property.price, property.currency) %><% if (property.listing === 'rent') { %> <small>/ month</small><% } %></p>
         <div class="facts">
@@ -73,7 +73,7 @@
 <section class="section alt">
   <div class="container">
     <div class="section-head"><h2>You may also like</h2></div>
-    <div class="grid grid-3"><% similar.forEach((p) => { %><%- include('partials/card', { p }) %><% }) %></div>
+    <div class="grid grid-3 reveal"><% similar.forEach((p) => { %><%- include('partials/card', { p }) %><% }) %></div>
   </div>
 </section>
 <% } %>
