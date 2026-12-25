@@ -635,3 +635,12 @@ html.js .word-reveal.is-visible .word-reveal__word { opacity: 1; transform: none
 /* Keyboard skip-to-content link */
 .skip-link{position:absolute;left:8px;top:-52px;z-index:1000;background:#111;color:#fff;padding:.6rem 1rem;border-radius:6px;font-weight:600;transition:top .15s ease;}
 .skip-link:focus{top:8px;}
+
+/* Stop iOS Safari auto-zooming when a form field is tapped: any control under
+   16px triggers it, so bump every control to 16px on small screens. Desktop
+   keeps its refined sizes. Placed last so it wins the cascade. */
+@media (max-width: 759px) {
+  .filter-form input[type=search],
+  .filter-form select,
+  .input, textarea.input, select.input { font-size: 16px; }
+}
