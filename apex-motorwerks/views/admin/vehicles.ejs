@@ -1,0 +1,36 @@
+<%- include('../partials/admin-head', { adminNav: 'vehicles' }) %>
+
+<div class="admin-bar">
+  <h1>Vehicles</h1>
+  <a class="btn" href="/admin/vehicles/new"><%- icon('plus') %> Add vehicle</a>
+</div>
+
+<div class="panel">
+  <table>
+    <thead><tr><th></th><th>Ref</th><th>Vehicle</th><th>Year</th><th>Status</th><th>Enquiries</th><th></th></tr></thead>
+    <tbody>
+      <% vehicles.forEach(function (v) { %>
+      <tr>
+        <td><% if (v.image_url) { %><img class="thumb" src="<%= thumb(v.image_url) %>" alt=""><% } %></td>
+        <td class="mono"><%= v.ref %><% if (v.featured) { %> <span class="pill">★</span><% } %></td>
+        <td><strong><%= v.make %> <%= v.model %></strong><br><span class="muted"><%= v.variant || '' %></span></td>
+        <td><%= v.year %></td>
+        <td><span class="pill <%= v.status %>"><%= label(v.status) %></span></td>
+        <td><%= v.enquiries %></td>
+        <td>
+          <div class="actions">
+            <a class="btn sm ghost" href="/inventory/<%= v.id %>"><%- icon('eye') %></a>
+            <a class="btn sm" href="/admin/vehicles/<%= v.id %>/edit"><%- icon('pencil') %></a>
+            <form method="post" action="/admin/vehicles/<%= v.id %>/delete" data-confirm="Delete <%= v.ref %>? This cannot be undone.">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn sm danger" type="submit"><%- icon('trash-2') %></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/admin-foot') %>

@@ -1,0 +1,45 @@
+<%- include('../partials/admin-head', { adminNav: 'dashboard' }) %>
+
+<h1>Dashboard</h1>
+<div class="cards">
+  <div class="stat-card"><div class="n"><%= stats.available %></div><div class="l">Vehicles available</div></div>
+  <div class="stat-card"><div class="n"><%= stats.reserved %></div><div class="l">Reserved</div></div>
+  <div class="stat-card"><div class="n"><%= stats.newEnquiries %></div><div class="l">New enquiries</div></div>
+  <div class="stat-card"><div class="n"><%= stats.open %></div><div class="l">Open enquiries</div></div>
+  <div class="stat-card"><div class="n"><%= stats.due %></div><div class="l">Follow-ups due</div></div>
+  <div class="stat-card"><div class="n"><%= stats.won %></div><div class="l">Sold (won)</div></div>
+</div>
+
+<div class="panel">
+  <h2 class="h2-sm">Follow-ups due</h2>
+  <% if (due.length) { %>
+  <table>
+    <thead><tr><th>Customer</th><th>Vehicle</th><th>Due</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <% due.forEach(function (e) { %>
+      <tr>
+        <td><strong><%= e.name %></strong><br><span class="muted"><%= e.phone || e.email %></span></td>
+        <td><%= e.ref ? (e.ref + ' · ' + [e.make, e.model].filter(Boolean).join(' ')) : '—' %></td>
+        <td><span class="pill due"><%= e.next_follow_up %></span></td>
+        <td><span class="pill <%= e.status === 'new' ? 'new' : '' %>"><%= enqLabel(e.status) %></span></td>
+        <td><a class="btn sm" href="/admin/enquiries/<%= e.id %>">Open</a></td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+  <% } else { %><p class="muted">Nothing due today. 🎉</p><% } %>
+</div>
+
+<div class="panel">
+  <h2 class="h2-sm">Enquiries by source</h2>
+  <table>
+    <thead><tr><th>Source</th><th>Total</th><th>Won</th></tr></thead>
+    <tbody>
+      <% if (bySource.length) { bySource.forEach(function (s) { %>
+        <tr><td><%= label(s.source) %></td><td><%= s.total %></td><td><%= s.won || 0 %></td></tr>
+      <% }); } else { %><tr><td colspan="3" class="muted">No enquiries yet.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/admin-foot') %>

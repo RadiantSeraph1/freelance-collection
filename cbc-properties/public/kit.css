@@ -371,3 +371,30 @@ td { white-space: nowrap; }
 td.wrap, td.wide { white-space: normal; min-width: 14rem; }
 .main-nav a.btn.outline { color: var(--brand); background: transparent; }
 .main-nav a.btn.outline:hover { color: var(--brand-ink, #fff); background: var(--brand); }
+
+/* ============================================================================
+   Craft layer — progressive enhancement (scroll reveals, word reveals,
+   section numbers). Hidden only when JS is present; fully legible without it.
+   ========================================================================== */
+html.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; will-change: opacity, transform; }
+html.js .reveal.in { opacity: 1; transform: none; }
+html.js .reveal.d1 { transition-delay: .08s; }
+html.js .reveal.d2 { transition-delay: .16s; }
+html.js .reveal.d3 { transition-delay: .24s; }
+html.js .reveal.d4 { transition-delay: .32s; }
+html.js .reveal.show-all { opacity: 1 !important; transform: none !important; transition: none !important; }
+
+.word-reveal { text-wrap: balance; }
+html.js .word-reveal[data-word-reveal]:not(.wr-ready) { opacity: 0; }
+html.js .wr-word { display: inline-block; opacity: 0; transform: translate3d(0, .5em, 0);
+  transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1);
+  transition-delay: calc(var(--wi) * .07s); }
+html.js .word-reveal.wr-in .wr-word { opacity: 1; transform: none; }
+
+.sec-num { font-variant-numeric: tabular-nums; opacity: .55; margin-right: .5rem; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal { opacity: 1 !important; transform: none !important; }
+  html.js .word-reveal[data-word-reveal]:not(.wr-ready) { opacity: 1; }
+  html.js .wr-word { opacity: 1 !important; transform: none !important; }
+}

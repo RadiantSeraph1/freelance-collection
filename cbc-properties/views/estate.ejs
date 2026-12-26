@@ -1,9 +1,12 @@
-<%- include('partials/head') %>
+<%- include('partials/head', {
+  metaDesc: `${estate.name} in ${estate.location}: registered residential plots with a clear path from reservation to title. ${(estate.description || '').slice(0, 140)}`.trim(),
+  ogImage: photo(estate),
+}) %>
 <section class="hero small left">
   <img class="cover" src="<%= photo(estate) %>" alt="" fetchpriority="high">
   <div class="container">
     <span class="eyebrow"><%- icon('map-pin') %> <%= estate.location %></span>
-    <h1><%= estate.name %></h1>
+    <h1 class="word-reveal" data-word-reveal><%= estate.name %></h1>
     <p class="lead"><%= estate.description %></p>
   </div>
 </section>

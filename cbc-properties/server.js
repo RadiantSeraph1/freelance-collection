@@ -64,11 +64,14 @@ function createApp(options = {}) {
   app.disable('x-powered-by');
 
   app.use((req, res, next) => {
+    // Per-request nonce lets us ship inline JSON-LD structured data under a strict CSP.
+    const nonce = crypto.randomBytes(16).toString('base64');
+    res.locals.nonce = nonce;
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'",
+      'Content-Security-Policy': `default-src 'self'; img-src 'self' https: data:; style-src 'self'; font-src 'self'; script-src 'self' 'nonce-${nonce}'; frame-ancestors 'none'`,
     });
     next();
   });
@@ -77,8 +80,10 @@ function createApp(options = {}) {
   app.use(sessionMiddleware(env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'), production));
 
   app.use((req, res, next) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
     Object.assign(res.locals, {
       site, icon, initials, label: (k) => LABELS[k] || k,
+      origin, absUrl: (u) => (/^https?:\/\//.test(u || '') ? u : origin + (u || '')),
       thumb: (url) => String(url || '').replace(/-lg\.jpg$/, '-md.jpg'),
       photo: (e) => (e && e.image_url) || (e && e.estate_image) || '/img/ld-site-lg.jpg',
       // Plots have no photos of their own; vary the placeholder so a list does not repeat one image.
@@ -111,6 +116,28 @@ function createApp(options = {}) {
   app.get('/healthz', (req, res) => {
     db.prepare('SELECT 1').get();
     res.json({ status: 'ok', uptime: Math.round(process.uptime()) });
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    res.type('text/plain');
+    // A demo stays out of search engines; a live site is fully crawlable.
+    if (site.demo) return res.send(`User-agent: *\nDisallow: /\n`);
+    res.send(`User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${origin}/sitemap.xml\n`);
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const esc = (s) => String(s).replace(/&/g, '&amp;');
+    const urls = ['/', '/plots', '/plots?status=available', '/contact'];
+    const estates = db.prepare('SELECT id FROM estates ORDER BY id').all();
+    const plots = db.prepare("SELECT id FROM plots WHERE status != 'sold' ORDER BY id").all();
+    const entries = [
+      ...urls.map((u) => `<url><loc>${esc(origin + u)}</loc></url>`),
+      ...estates.map((r) => `<url><loc>${esc(origin + '/estates/' + r.id)}</loc></url>`),
+      ...plots.map((r) => `<url><loc>${esc(origin + '/plots/' + r.id)}</loc></url>`),
+    ];
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`);
   });
 
   app.get('/', (req, res) => {
@@ -169,7 +196,7 @@ function createApp(options = {}) {
       name: clean(req.body.name, 100), phone: clean(req.body.phone, 30),
       email: clean(req.body.email, 120), message: clean(req.body.message, 2000),
     };
-    if (clean(req.body.website)) return res.redirect('/enquiries/thanks'); // honeypot
+    if (clean(req.body.website)) return res.redirect(303, '/enquiries/thanks'); // honeypot
 
     const errors = [];
     if (form.name.length < 2) errors.push('Please enter your name.');
@@ -181,7 +208,7 @@ function createApp(options = {}) {
     }
     db.prepare("INSERT INTO enquiries (plot_id, name, phone, email, message, source, next_follow_up) VALUES (?, ?, ?, ?, ?, 'website', date('now'))")
       .run(plot ? plot.id : null, form.name, form.phone, form.email, form.message);
-    res.redirect('/enquiries/thanks');
+    res.redirect(303, '/enquiries/thanks');
   });
 
   app.get('/enquiries/thanks', (req, res) => {
@@ -201,7 +228,7 @@ function createApp(options = {}) {
       return res.status(401).render('admin/login', { title: 'Staff sign in', error: 'Wrong username or password.' });
     }
     res.startSession(user.username);
-    res.redirect('/admin');
+    res.redirect(303, '/admin');
   });
 
   const admin = express.Router();
@@ -215,7 +242,7 @@ function createApp(options = {}) {
     next();
   });
 
-  admin.post('/logout', (req, res) => { res.endSession(); res.redirect('/'); });
+  admin.post('/logout', (req, res) => { res.endSession(); res.redirect(303, '/'); });
 
   // Reservations whose hold date has passed without the agreement being signed.
   const LAPSED = `s.status = 'active' AND s.reservation_expires < date('now')
@@ -257,7 +284,7 @@ function createApp(options = {}) {
       return res.status(400).render('admin/estates', { title: 'Estates', estates, errors });
     }
     db.prepare('INSERT INTO estates (code, name, location, description) VALUES (?, ?, ?, ?)').run(e.code, e.name, e.location, e.description);
-    res.redirect('/admin/estates');
+    res.redirect(303, '/admin/estates');
   });
 
   // Plots
@@ -301,7 +328,7 @@ function createApp(options = {}) {
     if (errors.length) return plotForm(res, p, errors, 400);
     db.prepare('INSERT INTO plots (estate_id, plot_no, ref, dimensions, size_sqm, price, demarcation, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run(p.estate_id, p.plot_no.toUpperCase(), p.ref, p.dimensions, p.size_sqm, p.price, p.demarcation, p.notes);
-    res.redirect('/admin/plots');
+    res.redirect(303, '/admin/plots');
   });
 
   admin.get('/plots/:id/edit', (req, res, next) => {
@@ -318,7 +345,7 @@ function createApp(options = {}) {
     if (errors.length) return plotForm(res, { ...p, id: existing.id, ref: existing.ref }, errors, 400);
     db.prepare('UPDATE plots SET estate_id = ?, plot_no = ?, ref = ?, dimensions = ?, size_sqm = ?, price = ?, demarcation = ?, notes = ? WHERE id = ?')
       .run(p.estate_id, p.plot_no.toUpperCase(), p.ref, p.dimensions, p.size_sqm, p.price, p.demarcation, p.notes, existing.id);
-    res.redirect('/admin/plots');
+    res.redirect(303, '/admin/plots');
   });
 
   admin.post('/plots/:id/delete', (req, res, next) => {
@@ -328,7 +355,7 @@ function createApp(options = {}) {
       return plotForm(res, plot, ['This plot has a sale or reservation on record, so it cannot be deleted.'], 400);
     }
     db.prepare('DELETE FROM plots WHERE id = ?').run(plot.id);
-    res.redirect('/admin/plots');
+    res.redirect(303, '/admin/plots');
   });
 
   // Enquiries
@@ -370,7 +397,7 @@ function createApp(options = {}) {
     const result = db.prepare(`INSERT INTO enquiries (plot_id, name, phone, email, message, source, assigned_to, next_follow_up)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(plot ? plot.id : null, form.name, form.phone, form.email, form.message, form.source, form.assigned_to, form.next_follow_up);
-    res.redirect(`/admin/enquiries/${result.lastInsertRowid}`);
+    res.redirect(303, `/admin/enquiries/${result.lastInsertRowid}`);
   });
 
   admin.get('/enquiries/:id', (req, res, next) => {
@@ -393,7 +420,7 @@ function createApp(options = {}) {
     if (note || changed) {
       db.prepare('INSERT INTO enquiry_notes (enquiry_id, note, author) VALUES (?, ?, ?)').run(enquiry.id, `${changed}${note}`.trim(), req.session.user);
     }
-    res.redirect(`/admin/enquiries/${enquiry.id}`);
+    res.redirect(303, `/admin/enquiries/${enquiry.id}`);
   });
 
   // Sales and reservations
@@ -449,7 +476,7 @@ function createApp(options = {}) {
       db.prepare("UPDATE enquiries SET status = 'won', next_follow_up = NULL, updated_at = datetime('now') WHERE id = ?").run(enquiry.id);
       db.prepare('INSERT INTO enquiry_notes (enquiry_id, note, author) VALUES (?, ?, ?)').run(enquiry.id, `Plot ${plot.ref} reserved.`, req.session.user);
     }
-    res.redirect(`/admin/sales/${id}`);
+    res.redirect(303, `/admin/sales/${id}`);
   });
 
   const renderSale = (res, sale, errors = [], status = 200) => res.status(status).render('admin/sale', {
@@ -484,13 +511,13 @@ function createApp(options = {}) {
     db.prepare('INSERT INTO payments (sale_id, amount, paid_on, method, reference) VALUES (?, ?, ?, ?, ?)')
       .run(sale.id, amount, paidOn, oneOf(req.body.method, PAYMENT_METHODS, 'bank transfer'), clean(req.body.reference, 60));
     syncPlotStatus(db, sale.plot_id);
-    res.redirect(`/admin/sales/${sale.id}`);
+    res.redirect(303, `/admin/sales/${sale.id}`);
   }));
 
   admin.post('/sales/:id/payments/:pid/delete', withActiveSale((req, res, sale) => {
     db.prepare('DELETE FROM payments WHERE id = ? AND sale_id = ?').run(intOrNull(req.params.pid), sale.id);
     syncPlotStatus(db, sale.plot_id);
-    res.redirect(`/admin/sales/${sale.id}`);
+    res.redirect(303, `/admin/sales/${sale.id}`);
   }));
 
   admin.post('/sales/:id/milestones/:mid', withActiveSale((req, res, sale) => {
@@ -499,7 +526,7 @@ function createApp(options = {}) {
     if (!undo && doneOn > today()) return renderSale(res, sale, ['A step cannot be completed on a future date.'], 400);
     db.prepare('UPDATE milestones SET done_on = ?, note = ?, done_by = ? WHERE id = ? AND sale_id = ?')
       .run(undo ? null : doneOn, undo ? '' : clean(req.body.note, 300), undo ? '' : req.session.user, intOrNull(req.params.mid), sale.id);
-    res.redirect(`/admin/sales/${sale.id}`);
+    res.redirect(303, `/admin/sales/${sale.id}`);
   }));
 
   admin.post('/sales/:id/cancel', withActiveSale((req, res, sale) => {
@@ -507,7 +534,7 @@ function createApp(options = {}) {
     if (reason.length < 3) return renderSale(res, sale, ['Give a reason for cancelling.'], 400);
     db.prepare("UPDATE sales SET status = 'cancelled', cancelled_reason = ? WHERE id = ?").run(reason, sale.id);
     syncPlotStatus(db, sale.plot_id);
-    res.redirect(`/admin/sales/${sale.id}`);
+    res.redirect(303, `/admin/sales/${sale.id}`);
   }));
 
   // Reports

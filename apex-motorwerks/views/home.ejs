@@ -1,0 +1,184 @@
+<%- include('partials/head', {
+  navKey: null, bodyClass: 'home',
+  metaDesc: 'Apex Motorwerks — a multi-brand car dealership in Accra. Browse Toyota, Mercedes-Benz, Jeep and Porsche inventory, see verified specifications and book a viewing.',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'AutoDealer',
+    name: site.name,
+    image: absUrl('/img/og-default.jpg'),
+    telephone: site.phone,
+    email: site.email,
+    url: origin,
+    areaServed: 'Accra, Ghana',
+    address: { '@type': 'PostalAddress', addressLocality: 'Accra', addressCountry: 'GH' },
+  },
+}) %>
+<%
+  const heroPhotos = hero ? photos(hero) : [];
+  const heroImg = campaign.hero_image || (hero ? hero.image_url : '');
+  const ghost = hero ? (hero.make || '').toUpperCase() : '';
+  const isGT3RS = hero && /GT3\s*RS/i.test(hero.model || '');
+  // The flagship GT3 RS uses an art-directed full-bleed track photo (with a mobile crop);
+  // other campaigns fall back to a plain full-bleed photo of their hero image.
+  const heroCut = '';
+  const heroMobile = isGT3RS ? '/img/gt3rs-hero-md.jpg' : '';
+  const heroDesktop = isGT3RS ? '/img/gt3rs-hero-lg.jpg' : heroImg;
+  // Performance callouts, built only from figures we actually hold for this car.
+  const cells = [];
+  if (hero && hero.power_ps) cells.push({ v: hero.power_ps, u: 'PS', k: 'Power', accent: true, int: true });
+  if (hero && hero.accel) cells.push({ v: hero.accel.replace(/\s*s$/,''), u: 's', k: '0–100 km/h', int: false });
+  if (hero && hero.top_speed) cells.push({ v: hero.top_speed, u: 'km/h', k: 'Top speed', int: true });
+  if (hero && hero.year) cells.push({ v: hero.year, u: '', k: 'Model year', int: false });
+%>
+
+<!-- 01 · HERO -->
+<% if (heroCut) { %>
+<!-- Cut-out flagship on a graphite stage; the model name is layered so the car overlaps it. -->
+<section class="hero hero-cut">
+  <div class="hero-spot" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow on-media"><span class="num">01</span> <%= campaign.eyebrow %></p>
+    <h1 class="hero-title word-reveal" data-word-reveal><%= campaign.headline %></h1>
+    <% if (campaign.subhead) { %><p class="hero-sub"><%= campaign.subhead %></p><% } %>
+    <div class="cta-row">
+      <a class="btn" href="/inventory/<%= hero.id %>"><%- icon('arrow-right') %> <%= campaign.cta_label %></a>
+      <a class="btn ghost on-dark" href="/inventory">See all inventory</a>
+    </div>
+    <% if (campaign.claims.length) { %>
+      <ul class="hero-claims">
+        <% campaign.claims.forEach(function (c) { %><li><span><%= c %></span></li><% }); %>
+      </ul>
+    <% } %>
+  </div>
+  <picture class="hero-car" data-parallax>
+    <source media="(max-width: 760px)" srcset="/img/gt3rs-cut-sm.png">
+    <img src="<%= heroCut %>" alt="<%= vehicleName(hero) %>" fetchpriority="high" width="1800" height="1071">
+  </picture>
+  <p class="hero-cap"><span><%= vehicleName(hero) %> · illustrative stock</span><span class="vref"><%= hero.ref %></span></p>
+  <a class="scroll-hint" href="#featured" aria-label="Scroll to the featured car"><span>Scroll</span><%- icon('chevron-down') %></a>
+</section>
+<% } else { %>
+<!-- Full-bleed photo campaign (non-GT3 RS flagships). -->
+<section class="hero">
+  <% if (heroDesktop) { %>
+    <picture class="hero-media" data-parallax>
+      <% if (heroMobile) { %><source media="(max-width: 760px)" srcset="<%= heroMobile %>"><% } %>
+      <img src="<%= heroDesktop %>" alt="<%= hero ? vehicleName(hero) : 'Featured vehicle' %>" fetchpriority="high">
+    </picture>
+  <% } %>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow on-media"><span class="num">01</span> <%= campaign.eyebrow %></p>
+    <h1 class="hero-title word-reveal" data-word-reveal><%= campaign.headline %></h1>
+    <% if (campaign.subhead) { %><p class="hero-sub"><%= campaign.subhead %></p><% } %>
+    <div class="cta-row">
+      <% if (hero) { %><a class="btn" href="/inventory/<%= hero.id %>"><%- icon('arrow-right') %> <%= campaign.cta_label %></a><% } %>
+      <a class="btn ghost on-dark" href="/inventory">See all inventory</a>
+    </div>
+    <% if (campaign.claims.length) { %>
+      <ul class="hero-claims">
+        <% campaign.claims.forEach(function (c) { %><li><span><%= c %></span></li><% }); %>
+      </ul>
+    <% } %>
+  </div>
+  <% if (hero) { %>
+    <p class="hero-cap"><span><%= vehicleName(hero) %> · illustrative stock</span><span class="vref"><%= hero.ref %></span></p>
+  <% } %>
+  <a class="scroll-hint" href="#featured" aria-label="Scroll to the featured car"><span>Scroll</span><%- icon('chevron-down') %></a>
+</section>
+<% } %>
+
+<!-- 02 · PERFORMANCE REVEAL -->
+<% if (hero) { %>
+<section class="band perf" id="featured">
+  <div class="container">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><span class="num">02</span> The featured car</p>
+      <h2>Why this one.</h2>
+      <p><%= (hero.description || '').split('. ')[0] %>.</p>
+    </div>
+    <div class="inner">
+      <% if (heroPhotos[1] || heroImg) { %>
+        <figure class="perf-figure reveal"><img src="<%= heroPhotos[1] || heroImg %>" alt="<%= vehicleName(hero) %>" loading="lazy" width="1200" height="825"></figure>
+      <% } %>
+      <div class="reveal d1" data-countup>
+        <% if (cells.length) { %>
+          <div class="perf-nums">
+            <% cells.forEach(function (c) { %>
+              <div class="cell <%= c.accent ? 'accent' : '' %>"><div class="v"><% if (c.int) { %><span data-n="<%= c.v %>"><%= c.v %></span><% } else { %><%= c.v %><% } %><% if (c.u) { %><span class="u"><%= c.u %></span><% } %></div><div class="k"><%= c.k %></div></div>
+            <% }); %>
+          </div>
+        <% } %>
+        <p class="u-mt"><a class="textlink" href="/inventory/<%= hero.id %>">Full specification &amp; gallery <%- icon('arrow-right') %></a></p>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- 03 · ENGINEERING STORY (flagship GT3 RS only, captions match the images) -->
+<% if (isGT3RS) { %>
+<section class="band ink">
+  <div class="container">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><span class="num">03</span> Engineering</p>
+      <h2>Downforce you can feel.</h2>
+      <p>The GT3 RS earns its lap times in the details — the wing, the cooling, the cockpit stripped to what a driver needs.</p>
+    </div>
+    <div class="eng-grid">
+      <figure class="eng-fig eng-main reveal">
+        <img src="/img/aero-wing-lg.jpg" alt="Rear wing of the 911 GT3 RS" loading="lazy" width="1200" height="900">
+        <figcaption><div class="cap-k">Aerodynamics</div><div class="cap-t">DRS active rear wing — up to 860 kg of downforce.</div></figcaption>
+      </figure>
+      <figure class="eng-fig eng-detail reveal d1">
+        <img src="/img/louvre-lg.jpg" alt="Wheel-arch louvres of the 911 GT3 RS" loading="lazy" width="900" height="560">
+        <figcaption><div class="cap-k">Cooling</div><div class="cap-t">Wheel-arch louvres release pressure over the front axle.</div></figcaption>
+      </figure>
+      <figure class="eng-fig eng-detail offset reveal d2">
+        <img src="/img/cockpit-lg.jpg" alt="Cockpit of the 911 GT3 RS" loading="lazy" width="900" height="560">
+        <figcaption><div class="cap-k">Cockpit</div><div class="cap-t">Driver-focused, in Race-Tex, with the controls that matter.</div></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- 04 · THE SHOWROOM (multi-brand) -->
+<section class="band paper">
+  <div class="container">
+    <div class="showroom-head reveal wipe">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="num"><%= isGT3RS ? '04' : '03' %></span> The showroom</p>
+        <h2>Every kind of car, chosen properly.</h2>
+        <p>From a first Corolla to a weekend 911 — a tight, honest selection, each with a written condition report. A Corolla buyer is as welcome here as a Porsche buyer.</p>
+      </div>
+      <a class="textlink" href="/inventory">All inventory <%- icon('arrow-right') %></a>
+    </div>
+
+    <% if (categories && categories.length) { %>
+      <div class="cats reveal d1">
+        <% categories.forEach(function (c) { %>
+          <a class="cat" href="/inventory?body=<%= c.key %>"><%= c.label %> <span class="n"><%= c.n %></span></a>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <div class="veh-grid u-mt">
+      <% collection.forEach(function (v) { %><%- include('partials/veh-card', { v: v }) %><% }); %>
+    </div>
+    <div class="sec-foot"><a class="btn ghost" href="/inventory"><%- icon('list') %> Browse the full inventory</a></div>
+  </div>
+</section>
+
+<!-- 05 · ENQUIRY -->
+<section class="cta-band">
+  <div class="bg"><img src="/img/coast-blue-lg.jpg" alt="" loading="lazy" width="1600" height="1066"></div>
+  <div class="container">
+    <p class="eyebrow">Visit us in Accra</p>
+    <h2 class="word-reveal" data-word-reveal>Found one you like? Book a viewing.</h2>
+    <p class="reveal">Tell us which car you have in mind, or the brief and budget you’re working to, and we’ll have the right cars ready for you to see.</p>
+    <a class="btn reveal" href="/contact"><%- icon('calendar') %> Book a viewing</a>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

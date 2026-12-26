@@ -1,0 +1,45 @@
+<%- include('../partials/admin-head', { adminNav: 'enquiries' }) %>
+<% const sel = (a, b) => (a === b ? 'selected' : ''); %>
+<div class="admin-bar"><h1>Enquiry from <%= enquiry.name %></h1><a class="textlink" href="/admin/enquiries">← All enquiries</a></div>
+
+<div class="grid2">
+  <div class="panel">
+    <h2 class="h2-sm">Details</h2>
+    <table class="u-mt-sm">
+      <tr><th>Name</th><td><%= enquiry.name %></td></tr>
+      <tr><th>Phone</th><td><%= enquiry.phone || '—' %></td></tr>
+      <tr><th>Email</th><td><%= enquiry.email || '—' %></td></tr>
+      <tr><th>Source</th><td><%= label(enquiry.source) %></td></tr>
+      <tr><th>Vehicle</th><td><% if (enquiry.ref) { %><a class="textlink" href="/inventory/<%= enquiry.vehicle_id %>"><%= enquiry.ref %> · <%= [enquiry.make, enquiry.model].filter(Boolean).join(' ') %></a><% } else { %>General enquiry<% } %></td></tr>
+      <tr><th>Received</th><td><%= enquiry.created_at %></td></tr>
+    </table>
+    <% if (enquiry.message) { %><p class="u-mt"><strong>Message</strong><br><span class="muted"><%= enquiry.message %></span></p><% } %>
+  </div>
+
+  <div class="panel">
+    <h2 class="h2-sm">Update</h2>
+    <form method="post" action="/admin/enquiries/<%= enquiry.id %>" class="u-mt-sm">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="form-row"><label class="field-label" for="status">Status</label>
+        <select class="input" id="status" name="status"><% ENQUIRY_STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= sel(enquiry.status, s) %>><%= enqLabel(s) %></option><% }); %></select>
+      </div>
+      <div class="grid2">
+        <div class="form-row"><label class="field-label" for="assigned">Assigned to</label><input class="input" id="assigned" name="assigned_to" value="<%= enquiry.assigned_to || '' %>" maxlength="60"></div>
+        <div class="form-row"><label class="field-label" for="fu">Next follow-up</label><input class="input" id="fu" name="next_follow_up" type="date" value="<%= enquiry.next_follow_up || '' %>"></div>
+      </div>
+      <div class="form-row"><label class="field-label" for="note">Add a note</label><textarea class="input" id="note" name="note" rows="3" maxlength="2000"></textarea></div>
+      <button class="btn" type="submit"><%- icon('check') %> Save</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel">
+  <h2 class="h2-sm">History</h2>
+  <% if (notes.length) { %>
+    <table class="u-mt-sm">
+      <% notes.forEach(function (n) { %><tr><td class="muted"><%= n.created_at %></td><td><%= n.note %><% if (n.author) { %> <span class="muted">— <%= n.author %></span><% } %></td></tr><% }); %>
+    </table>
+  <% } else { %><p class="muted">No notes yet.</p><% } %>
+</div>
+
+<%- include('../partials/admin-foot') %>

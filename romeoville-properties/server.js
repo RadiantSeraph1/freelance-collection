@@ -55,11 +55,14 @@ function createApp(options = {}) {
   app.disable('x-powered-by');
 
   app.use((req, res, next) => {
+    // Per-request nonce lets us ship inline JSON-LD structured data under a strict CSP.
+    const nonce = crypto.randomBytes(16).toString('base64');
+    res.locals.nonce = nonce;
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' https: data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'",
+      'Content-Security-Policy': `default-src 'self'; img-src 'self' https: data:; style-src 'self'; font-src 'self'; script-src 'self' 'nonce-${nonce}'; frame-ancestors 'none'`,
     });
     next();
   });
@@ -70,8 +73,10 @@ function createApp(options = {}) {
   app.use(sessionMiddleware(env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'), production));
 
   app.use((req, res, next) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
     Object.assign(res.locals, {
       site, LABELS, label: (k) => LABELS[k] || k, session: req.session, path: req.path,
+      origin, absUrl: (u) => (/^https?:\/\//.test(u || '') ? u : origin + (u || '')),
       money: (amount, currency) => `${currency === 'GHS' ? 'GH₵' : '$'}${Number(amount).toLocaleString('en-US')}`,
       icon, initials,
       // Cards use the smaller copy of a bundled photo.
@@ -99,6 +104,26 @@ function createApp(options = {}) {
   app.get('/healthz', (req, res) => {
     db.prepare('SELECT 1').get();
     res.json({ status: 'ok', uptime: Math.round(process.uptime()) });
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    res.type('text/plain');
+    // A demo stays out of search engines; a live site is fully crawlable.
+    if (site.demo) return res.send(`User-agent: *\nDisallow: /\n`);
+    res.send(`User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${origin}/sitemap.xml\n`);
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const urls = ['/', '/properties', '/properties?listing=sale', '/properties?listing=rent', '/properties?type=land', '/contact'];
+    const rows = db.prepare("SELECT id, created_at FROM properties WHERE status != 'sold' ORDER BY id").all();
+    const esc = (s) => String(s).replace(/&/g, '&amp;');
+    const entries = [
+      ...urls.map((u) => `<url><loc>${esc(origin + u)}</loc></url>`),
+      ...rows.map((r) => `<url><loc>${esc(origin + '/properties/' + r.id)}</loc>${r.created_at ? `<lastmod>${String(r.created_at).slice(0, 10)}</lastmod>` : ''}</url>`),
+    ];
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`);
   });
 
   app.get('/', (req, res) => {
@@ -165,7 +190,7 @@ function createApp(options = {}) {
       email: clean(req.body.email, 120), message: clean(req.body.message, 2000),
     };
     // Honeypot: real visitors never see or fill the "website" field.
-    if (clean(req.body.website)) return res.redirect('/enquiries/thanks');
+    if (clean(req.body.website)) return res.redirect(303, '/enquiries/thanks');
 
     const errors = [];
     if (form.name.length < 2) errors.push('Please enter your name.');
@@ -179,7 +204,7 @@ function createApp(options = {}) {
     }
     db.prepare("INSERT INTO enquiries (property_id, name, phone, email, message, source, next_follow_up) VALUES (?, ?, ?, ?, ?, 'website', date('now'))")
       .run(property ? property.id : null, form.name, form.phone, form.email, form.message);
-    res.redirect('/enquiries/thanks');
+    res.redirect(303, '/enquiries/thanks');
   });
 
   app.get('/enquiries/thanks', (req, res) => {
@@ -199,7 +224,7 @@ function createApp(options = {}) {
       return res.status(401).render('admin/login', { title: 'Staff sign in', error: 'Wrong username or password.' });
     }
     res.startSession(user.username);
-    res.redirect('/admin');
+    res.redirect(303, '/admin');
   });
 
   const admin = express.Router();
@@ -231,7 +256,7 @@ function createApp(options = {}) {
     next();
   });
 
-  admin.post('/logout', (req, res) => { res.endSession(); res.redirect('/'); });
+  admin.post('/logout', (req, res) => { res.endSession(); res.redirect(303, '/'); });
 
   admin.get('/', (req, res) => {
     const open = OPEN_STATUSES.map(() => '?').join(',');
@@ -325,7 +350,7 @@ function createApp(options = {}) {
       db.prepare(`INSERT INTO properties (ref, title, description, type, listing, location, price, currency, bedrooms, bathrooms, size_sqm, image_url, gallery, status, featured)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         .run(nextRef(db), full.title, full.description, full.type, full.listing, full.location, full.price, full.currency, full.bedrooms, full.bathrooms, full.size_sqm, full.image_url, full.gallery, full.status, full.featured);
-      res.redirect('/admin/properties');
+      res.redirect(303, '/admin/properties');
     } catch (err) { next(err); }
   });
 
@@ -348,13 +373,13 @@ function createApp(options = {}) {
       db.prepare(`UPDATE properties SET title = ?, description = ?, type = ?, listing = ?, location = ?, price = ?, currency = ?,
         bedrooms = ?, bathrooms = ?, size_sqm = ?, image_url = ?, gallery = ?, status = ?, featured = ? WHERE id = ?`)
         .run(full.title, full.description, full.type, full.listing, full.location, full.price, full.currency, full.bedrooms, full.bathrooms, full.size_sqm, full.image_url, full.gallery, full.status, full.featured, existing.id);
-      res.redirect('/admin/properties');
+      res.redirect(303, '/admin/properties');
     } catch (err) { next(err); }
   });
 
   admin.post('/properties/:id/delete', (req, res) => {
     db.prepare('DELETE FROM properties WHERE id = ?').run(intOrNull(req.params.id));
-    res.redirect('/admin/properties');
+    res.redirect(303, '/admin/properties');
   });
 
   // Enquiries and follow-ups
@@ -398,7 +423,7 @@ function createApp(options = {}) {
     const result = db.prepare(`INSERT INTO enquiries (property_id, name, phone, email, message, source, assigned_to, next_follow_up)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(property ? property.id : null, form.name, form.phone, form.email, form.message, form.source, form.assigned_to, form.next_follow_up);
-    res.redirect(`/admin/enquiries/${result.lastInsertRowid}`);
+    res.redirect(303, `/admin/enquiries/${result.lastInsertRowid}`);
   });
 
   admin.get('/enquiries/:id', (req, res, next) => {
@@ -421,7 +446,7 @@ function createApp(options = {}) {
     if (note || changed) {
       db.prepare('INSERT INTO enquiry_notes (enquiry_id, note, author) VALUES (?, ?, ?)').run(enquiry.id, `${changed}${note}`.trim(), req.session.user);
     }
-    res.redirect(`/admin/enquiries/${enquiry.id}`);
+    res.redirect(303, `/admin/enquiries/${enquiry.id}`);
   });
 
   app.use('/admin', admin);

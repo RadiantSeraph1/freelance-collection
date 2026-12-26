@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= site.name %></title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body class="admin">
+<div class="login-wrap">
+  <div class="panel">
+    <a class="brand" href="/"><span class="mark">APEX<b>·</b>MOTORWERKS</span></a>
+    <h1 class="u-mt">Staff sign in</h1>
+    <% if (error) { %><div class="errors u-mt-sm"><%= error %></div><% } %>
+    <form method="post" action="/admin/login" class="u-mt-sm">
+      <div class="form-row">
+        <label class="field-label" for="u">Username</label>
+        <input class="input" id="u" name="username" autocomplete="username" required>
+      </div>
+      <div class="form-row">
+        <label class="field-label" for="p">Password</label>
+        <input class="input" id="p" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn block" type="submit"><%- icon('log-out') %> Sign in</button>
+    </form>
+    <p class="form-note u-mt-sm">Authorised staff only. This is a demonstration dashboard.</p>
+  </div>
+  <p class="form-note u-mt-sm"><a class="textlink" href="/">← Back to site</a></p>
+</div>
+</body>
+</html>

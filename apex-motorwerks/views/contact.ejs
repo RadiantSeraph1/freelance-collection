@@ -1,0 +1,35 @@
+<%- include('partials/head', {
+  navKey: 'contact',
+  metaDesc: `Contact ${site.name} in Accra to book a viewing or ask about a vehicle. Send an enquiry and the team will follow up.`,
+}) %>
+
+<section class="page-head">
+  <div class="container">
+    <div class="crumb"><a href="/">Home</a><%- icon('chevron-right') %> Contact</div>
+    <h1 class="word-reveal" data-word-reveal>Start a conversation.</h1>
+    <p>Tell us which car you have in mind, or what you’re looking for, and a specialist will reply with availability and viewing times.</p>
+  </div>
+</section>
+
+<section class="band paper">
+  <div class="container">
+    <div class="vd-grid u-mt0">
+      <div>
+        <p class="eyebrow">Get in touch</p>
+        <h2 class="h2-sm">Apex Motorwerks</h2>
+        <ul class="vd-highlights u-mt">
+          <li><%- icon('map-pin') %><span><%= site.address %><br><span class="form-note">By appointment — we’ll confirm the exact address when you book.</span></span></li>
+          <li><%- icon('phone') %><span><%= site.phone %> <span class="muted">· demo number, not connected</span></span></li>
+          <li><%- icon('mail') %><span><%= site.email %> <span class="muted">· demo address</span></span></li>
+          <li><%- icon('clock') %><span>Mon–Sat, 9:00–18:00</span></li>
+        </ul>
+        <p class="form-note u-mt">Phone, email and WhatsApp are placeholders for this demonstration and are not connected. Use the enquiry form — it is the safe demo flow and is stored in the staff dashboard only.</p>
+      </div>
+      <div>
+        <%- include('partials/enquiry-form', { form: form, errors: errors }) %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

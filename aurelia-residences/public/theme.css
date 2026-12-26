@@ -190,3 +190,25 @@ body.home main > .hero-xl:first-child { margin-top: 0; }
 .filter-adv label { display: flex; flex-direction: column; gap: .3rem; font-size: .78rem; font-weight: 600; color: var(--muted); }
 @media (min-width: 860px) { .filter-summary { display: none; } .filter-panel > .filter-bar { display: block !important; } }
 @media (max-width: 859px) { .filter-main { flex-direction: column; align-items: stretch; } .filter-main label, .filter-main .btn { flex: 1 1 auto; } }
+
+/* Keyboard skip-to-content link */
+.skip-link{position:absolute;left:8px;top:-52px;z-index:1000;background:#111;color:#fff;padding:.6rem 1rem;border-radius:6px;font-weight:600;transition:top .15s ease;}
+.skip-link:focus{top:8px;}
+
+/* Stop iOS Safari auto-zooming when a form field is tapped. iOS zooms the
+   viewport whenever a focused control is under 16px; on phones these controls
+   compute well below that, so force 16px there. !important is needed to beat
+   the various inherited and class-set sizes (e.g. hero/filter selects). */
+@media (max-width: 760px) {
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
+}
+
+/* ===== Cinematic statement showpiece (CSP-safe scroll parallax) ===== */
+.statement.cinematic { position: relative; overflow: clip; padding-block: clamp(5.5rem, 16vh, 11rem); }
+.statement.cinematic > img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); will-change: transform; }
+.statement.cinematic::before { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(120% 90% at 50% 50%, rgba(8,8,9,.58) 0%, rgba(8,8,9,.72) 60%, rgba(8,8,9,.8) 100%),
+  linear-gradient(180deg, rgba(8,8,9,.6) 0%, rgba(8,8,9,.42) 45%, rgba(8,8,9,.72) 100%); }
+.statement.cinematic .container { position: relative; z-index: 1; }
+.statement.cinematic h2, .statement.cinematic p { text-shadow: 0 1px 30px rgba(0,0,0,.5); }
+@media (prefers-reduced-motion: reduce) { .statement.cinematic > img.cover { transform: scale(1.06) !important; } }

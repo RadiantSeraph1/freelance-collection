@@ -1,0 +1,106 @@
+<%- include('../partials/admin-head', { adminNav: 'vehicles' }) %>
+<%
+  const sel = (a, b) => (a === b ? 'selected' : '');
+  const v = (x) => (x == null ? '' : x);
+  const galleryItems = v(vehicle.gallery) ? vehicle.gallery.split('\n').filter(Boolean) : [];
+  const remaining = 8 - galleryItems.length;
+%>
+<div class="admin-bar"><h1><%= title %></h1><a class="textlink" href="/admin/vehicles">← All vehicles</a></div>
+
+<% if (errors.length) { %><div class="errors"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }); %></ul></div><% } %>
+
+<form class="panel" method="post" action="/admin/vehicles<%= vehicle.id ? '/' + vehicle.id : '' %>" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+  <div class="grid3">
+    <div class="form-row"><label class="field-label" for="make">Make *</label><input class="input" id="make" name="make" value="<%= v(vehicle.make) %>" maxlength="40" placeholder="Toyota" required></div>
+    <div class="form-row"><label class="field-label" for="model">Model *</label><input class="input" id="model" name="model" value="<%= v(vehicle.model) %>" maxlength="60" placeholder="RAV4" required></div>
+    <div class="form-row"><label class="field-label" for="variant">Variant</label><input class="input" id="variant" name="variant" value="<%= v(vehicle.variant) %>" maxlength="60"></div>
+  </div>
+
+  <div class="grid3">
+    <div class="form-row"><label class="field-label" for="year">Year *</label><input class="input" id="year" name="year" type="number" min="1948" max="2100" value="<%= v(vehicle.year) %>" required></div>
+    <div class="form-row"><label class="field-label" for="price">Price (0 = on application)</label><input class="input" id="price" name="price" type="number" min="0" value="<%= v(vehicle.price) %>"></div>
+    <div class="form-row"><label class="field-label" for="currency">Currency</label>
+      <select class="input" id="currency" name="currency"><% CURRENCIES.forEach(function (c) { %><option value="<%= c %>" <%= sel(vehicle.currency, c) %>><%= c %></option><% }); %></select>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="form-row"><label class="field-label" for="body">Body</label>
+      <select class="input" id="body" name="body"><% BODIES.forEach(function (b) { %><option value="<%= b %>" <%= sel(vehicle.body, b) %>><%= label(b) %></option><% }); %></select>
+    </div>
+    <div class="form-row"><label class="field-label" for="transmission">Gearbox</label>
+      <select class="input" id="transmission" name="transmission"><% TRANSMISSIONS.forEach(function (t) { %><option value="<%= t %>" <%= sel(vehicle.transmission, t) %>><%= label(t) %></option><% }); %></select>
+    </div>
+    <div class="form-row"><label class="field-label" for="drivetrain">Drivetrain</label>
+      <select class="input" id="drivetrain" name="drivetrain"><% DRIVETRAINS.forEach(function (d) { %><option value="<%= d %>" <%= sel(vehicle.drivetrain, d) %>><%= label(d) %></option><% }); %></select>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="form-row"><label class="field-label" for="power_ps">Power (PS)</label><input class="input" id="power_ps" name="power_ps" type="number" min="0" value="<%= v(vehicle.power_ps) %>"></div>
+    <div class="form-row"><label class="field-label" for="accel">0–100 km/h</label><input class="input" id="accel" name="accel" value="<%= v(vehicle.accel) %>" placeholder="3.2 s" maxlength="20"></div>
+    <div class="form-row"><label class="field-label" for="top_speed">Top speed (km/h)</label><input class="input" id="top_speed" name="top_speed" type="number" min="0" value="<%= v(vehicle.top_speed) %>"></div>
+  </div>
+
+  <div class="grid3">
+    <div class="form-row"><label class="field-label" for="mileage_km">Mileage (km)</label><input class="input" id="mileage_km" name="mileage_km" type="number" min="0" value="<%= v(vehicle.mileage_km) %>"></div>
+    <div class="form-row"><label class="field-label" for="exterior">Exterior colour</label><input class="input" id="exterior" name="exterior" value="<%= v(vehicle.exterior) %>" maxlength="80"></div>
+    <div class="form-row"><label class="field-label" for="fuel">Fuel</label>
+      <select class="input" id="fuel" name="fuel"><% FUELS.forEach(function (fu) { %><option value="<%= fu %>" <%= sel(vehicle.fuel, fu) %>><%= label(fu) %></option><% }); %></select>
+    </div>
+  </div>
+
+  <div class="form-row"><label class="field-label" for="interior">Interior</label><input class="input" id="interior" name="interior" value="<%= v(vehicle.interior) %>" maxlength="80"></div>
+
+  <fieldset>
+    <legend>Photos</legend>
+    <label class="field-label">Main photo</label>
+    <% if (vehicle.image_url) { %>
+      <div class="photo-grid">
+        <label><img src="<%= vehicle.image_url %>" alt="Current main photo"><span class="rm"><input type="checkbox" name="remove_image" value="1"> Remove</span></label>
+      </div>
+    <% } %>
+    <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp">
+
+    <label class="field-label u-mt">More photos <span class="muted">(tick Remove to delete; add up to <%= remaining %> more)</span></label>
+    <% if (galleryItems.length) { %>
+      <div class="photo-grid">
+        <% galleryItems.forEach(function (src) { %>
+          <label><img src="<%= thumb(src) %>" alt=""><span class="rm"><input type="checkbox" name="remove_gallery" value="<%= src %>"> Remove</span></label>
+        <% }); %>
+      </div>
+    <% } %>
+    <input type="file" name="gallery_files" accept="image/jpeg,image/png,image/webp" multiple>
+    <p class="photo-hint">JPG, PNG or WebP · up to 6 MB each.</p>
+
+    <details>
+      <summary>Or paste image links instead</summary>
+      <div class="form-row u-mt-xs"><label class="field-label" for="image_url">Main photo link (https://…)</label><input class="input" id="image_url" name="image_url" maxlength="500" placeholder="https://…"></div>
+      <div class="form-row"><label class="field-label" for="add_links">More photo links (one per line)</label><textarea class="input" id="add_links" name="add_links" rows="3" maxlength="2000" placeholder="https://…"></textarea></div>
+    </details>
+  </fieldset>
+
+  <div class="form-row"><label class="field-label" for="description">Description</label><textarea class="input" id="description" name="description" rows="5" maxlength="4000"><%= v(vehicle.description) %></textarea></div>
+  <div class="form-row"><label class="field-label" for="highlights">Highlights (one per line)</label><textarea class="input" id="highlights" name="highlights" rows="4" maxlength="2000"><%= v(vehicle.highlights) %></textarea></div>
+
+  <div class="grid2">
+    <div class="form-row"><label class="field-label" for="status">Status</label>
+      <select class="input" id="status" name="status"><% VEHICLE_STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= sel(vehicle.status, s) %>><%= label(s) %></option><% }); %></select>
+    </div>
+    <label class="check u-mt"><input type="checkbox" name="featured" value="1" <%= vehicle.featured ? 'checked' : '' %>> Feature on the home page</label>
+  </div>
+
+  <div class="form-actions"><button class="btn" type="submit"><%- icon('check') %> Save vehicle</button> <a class="textlink" href="/admin/vehicles">Cancel</a></div>
+</form>
+
+<% if (vehicle.id) { %>
+<form class="panel" method="post" action="/admin/vehicles/<%= vehicle.id %>/delete" data-confirm="Permanently delete <%= vehicle.ref %>?">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button class="btn danger" type="submit"><%- icon('trash-2') %> Delete <%= vehicle.ref %></button>
+  <span class="muted"> Its enquiries are kept.</span>
+</form>
+<% } %>
+
+<%- include('../partials/admin-foot') %>

@@ -1,5 +1,6 @@
 // Small progressive enhancements. Every page still works without this file.
 (function () {
+  document.documentElement.classList.add('js');
   // Mobile navigation
   var header = document.querySelector('.site-header');
   var toggle = document.querySelector('[data-nav-toggle]');
@@ -89,4 +90,48 @@
       setTimeout(function () { btn.textContent = original; }, 1500);
     });
   });
+
+  /* ---- Craft layer: scroll reveals + staggered word reveals (progressive) ---- */
+  var _rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var _reveals = [].slice.call(document.querySelectorAll('.reveal'));
+  if (_reveals.length) {
+    if (_rm || !('IntersectionObserver' in window)) {
+      _reveals.forEach(function (el) { el.classList.add('show-all'); });
+    } else {
+      var _io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); _io.unobserve(en.target); } });
+      }, { threshold: 0.12 });
+      _reveals.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < (window.innerHeight || 0) * 1.1) { el.classList.add('in'); }
+        else _io.observe(el);
+      });
+      window.setTimeout(function () {
+        _reveals.forEach(function (el) { if (!el.classList.contains('in')) el.classList.add('show-all'); });
+      }, 1600);
+    }
+  }
+  var _wr = [].slice.call(document.querySelectorAll('[data-word-reveal]'));
+  function _splitWords(el) {
+    if (el.getAttribute('data-wr') === '1') return;
+    var t = el.textContent || '', parts = t.split(/(\s+)/), i = 0;
+    el.textContent = ''; el.setAttribute('aria-label', t.trim());
+    parts.forEach(function (p) {
+      if (!p.trim()) { el.appendChild(document.createTextNode(p)); return; }
+      var w = document.createElement('span'); w.className = 'wr-word'; w.setAttribute('aria-hidden', 'true');
+      w.style.setProperty('--wi', i); w.textContent = p; el.appendChild(w); i++;
+    });
+    el.setAttribute('data-wr', '1'); el.classList.add('wr-ready');
+  }
+  if (_wr.length) {
+    if (_rm || !('IntersectionObserver' in window)) { _wr.forEach(function (el) { el.classList.add('wr-ready', 'wr-in'); }); }
+    else {
+      var _wio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('wr-in'); _wio.unobserve(en.target); } });
+      }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+      _wr.forEach(function (el) { _splitWords(el); _wio.observe(el); });
+      window.setTimeout(function () { _wr.forEach(function (el) { el.classList.add('wr-in'); }); }, 1600);
+    }
+  }
+
 })();

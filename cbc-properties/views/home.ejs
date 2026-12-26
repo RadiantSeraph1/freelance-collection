@@ -1,9 +1,22 @@
-<%- include('partials/head') %>
+<%- include('partials/head', {
+  metaDesc: 'Buy registered residential land in Greater Accra with a clear paper trail — browse estates and available plots, then book a site visit.',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateAgent',
+    name: site.name,
+    image: absUrl('/img/og-default.jpg'),
+    telephone: site.phone,
+    email: site.email,
+    url: origin,
+    areaServed: 'Greater Accra, Ghana',
+    address: { '@type': 'PostalAddress', addressLocality: 'Accra', addressCountry: 'GH' },
+  },
+}) %>
 <section class="hero left">
   <img class="cover" src="/img/ld-sign-man-lg.jpg" alt="" fetchpriority="high">
   <div class="container">
     <span class="eyebrow">Registered plots · Greater Accra</span>
-    <h1>Buy land in Accra without the guesswork.</h1>
+    <h1 class="word-reveal" data-word-reveal>Buy land in Accra without the guesswork.</h1>
     <p class="lead">Every plot on a live site plan, with its price and paperwork status in the open — and each step tracked from reservation to registered title in your name.</p>
     <div class="hero-actions">
       <a class="btn accent" href="/plots?status=available">View available plots</a>
@@ -26,10 +39,10 @@
 <section class="section" id="estates">
   <div class="container">
     <div class="section-head row-end">
-      <div><span class="eyebrow">Our estates</span><h2>Choose your estate, then your plot</h2></div>
+      <div><span class="eyebrow"><span class="sec-num">01</span>Our estates</span><h2>Choose your estate, then your plot</h2></div>
       <a class="arrow-link" href="/plots">All <%= stats.plots %> plots <%- icon('arrow-right') %></a>
     </div>
-    <div class="grid grid-2">
+    <div class="grid grid-2 reveal">
       <% estates.forEach((e) => { %>
       <a class="listing-card estate-card" href="/estates/<%= e.id %>">
         <div class="media">
@@ -51,17 +64,17 @@
 
 <section class="assurance" aria-label="How we protect your purchase">
   <div class="container">
-    <div><%- icon('map') %><b>Boundaries you can stand on</b><span>Every plot is demarcated and shown to you on site before you pay.</span></div>
-    <div><%- icon('banknote') %><b>Pay in stages</b><span>Reserve, then spread the balance — no surprises, nothing hidden.</span></div>
-    <div><%- icon('landmark') %><b>Registered title in your name</b><span>We see it through the Lands Commission to indenture and registration.</span></div>
+    <div class="reveal d1"><%- icon('map') %><b>Boundaries you can stand on</b><span>Every plot is demarcated and shown to you on site before you pay.</span></div>
+    <div class="reveal d2"><%- icon('banknote') %><b>Pay in stages</b><span>Reserve, then spread the balance — no surprises, nothing hidden.</span></div>
+    <div class="reveal d3"><%- icon('landmark') %><b>Registered title in your name</b><span>We see it through the Lands Commission to indenture and registration.</span></div>
   </div>
 </section>
 
 <section class="section alt" id="process">
   <div class="container">
-    <div class="split start">
+    <div class="split start reveal">
       <div>
-        <span class="eyebrow">How buying works</span>
+        <span class="eyebrow"><span class="sec-num">02</span>How buying works</span>
         <h2>A clear paper trail from reservation to registered title</h2>
         <p class="lead">Every purchase is tracked in nine steps. Your agent updates each one, so you always know where your documents are.</p>
         <ul class="checklist">
@@ -80,7 +93,7 @@
 <section class="cta-band">
   <img src="/img/ld-luxury-aerial-lg.jpg" alt="" loading="lazy">
   <div class="container">
-    <div><h2>Want to see the land first?</h2><p>We arrange site visits on weekdays and Saturdays.</p></div>
+    <div><h2 class="word-reveal" data-word-reveal>Want to see the land first?</h2><p>We arrange site visits on weekdays and Saturdays.</p></div>
     <a class="btn accent" href="/contact">Book a site visit</a>
   </div>
 </section>

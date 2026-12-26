@@ -1,12 +1,31 @@
-<%- include('partials/head') %>
+<%- include('partials/head', {
+  metaDesc: `${plot.dimensions || 'Residential'} plot for sale at ${plot.estate_name}, ${plot.estate_location} — ${money(plot.price)}. Registered title, Ref ${plot.ref}.`,
+  ogImage: plotPhoto(plot),
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: `${plot.estate_name} · plot ${plot.plot_no}`,
+    image: [absUrl(plotPhoto(plot))],
+    description: `Residential plot at ${plot.estate_name}, ${plot.estate_location}${plot.dimensions ? '. ' + plot.dimensions : ''}${plot.size_sqm ? ', ' + plot.size_sqm + ' m²' : ''}.`,
+    sku: plot.ref,
+    category: 'Residential land for sale',
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'GHS',
+      price: plot.price,
+      availability: `https://schema.org/${plot.status === 'available' ? 'InStock' : 'SoldOut'}`,
+      url: absUrl(path),
+    },
+  },
+}) %>
 <section class="section tight">
   <div class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/estates/<%= plot.estate_id %>"><%= plot.estate_name %></a> / Plot <%= plot.plot_no %></nav>
     <div class="detail-layout">
       <div>
-        <div class="photo-frame"><img src="<%= plotPhoto(plot) %>" alt="Land at <%= plot.estate_name %> (placeholder photograph)"></div>
+        <div class="photo-frame"><img src="<%= plotPhoto(plot) %>" alt="Land at <%= plot.estate_name %> (placeholder photograph)" fetchpriority="high" decoding="async"></div>
         <div class="cluster mt-m"><span class="badge <%= plot.status === 'available' ? 'ok' : plot.status === 'reserved' ? 'warn' : 'plain' %>"><%= label(plot.status) %></span><span class="muted small">Ref <%= plot.ref %></span></div>
-        <h1 class="mt-s"><%= plot.estate_name %> · plot <%= plot.plot_no %></h1>
+        <h1 class="mt-s word-reveal" data-word-reveal><%= plot.estate_name %> · plot <%= plot.plot_no %></h1>
         <div class="loc"><%- icon('map-pin') %> <%= plot.estate_location %></div>
         <p class="price-xl mt-m"><%= money(plot.price) %></p>
         <div class="facts">
@@ -48,7 +67,7 @@
 <% if (neighbours && neighbours.length) { %>
 <section class="section alt"><div class="container">
   <div class="section-head"><h2>Other available plots in <%= plot.estate_name %></h2></div>
-  <div class="grid grid-3"><% neighbours.forEach((p) => { %><%- include('partials/plot-card', { p }) %><% }) %></div>
+  <div class="grid grid-3 reveal"><% neighbours.forEach((p) => { %><%- include('partials/plot-card', { p }) %><% }) %></div>
 </div></section>
 <% } %>
 <%- include('partials/foot') %>

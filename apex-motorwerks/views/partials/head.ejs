@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %><% if (title !== site.name && !title.startsWith(site.name)) { %> | <%= site.name %><% } %></title>
+  <% const _desc = typeof metaDesc !== 'undefined' ? metaDesc : 'A multi-brand car dealership in Accra — Toyota, Mercedes-Benz, Jeep, Porsche and more. Browse the inventory and book a viewing.'; %>
+  <% const _canonical = typeof canonical !== 'undefined' ? canonical : absUrl(path); %>
+  <% const _ogImage = absUrl(typeof ogImage !== 'undefined' ? ogImage : '/img/og-default.jpg'); %>
+  <% const _ogType = typeof ogType !== 'undefined' ? ogType : 'website'; %>
+  <% const _ogTitle = typeof ogTitle !== 'undefined' ? ogTitle : title; %>
+  <meta name="description" content="<%= _desc %>">
+  <link rel="canonical" href="<%= _canonical %>">
+  <% if (site.demo) { %><meta name="robots" content="noindex, nofollow"><% } else { %><meta name="robots" content="index, follow"><% } %>
+  <meta name="theme-color" content="#0f1113">
+  <meta property="og:site_name" content="<%= site.name %>">
+  <meta property="og:type" content="<%= _ogType %>">
+  <meta property="og:title" content="<%= _ogTitle %>">
+  <meta property="og:description" content="<%= _desc %>">
+  <meta property="og:url" content="<%= _canonical %>">
+  <meta property="og:image" content="<%= _ogImage %>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_GH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= _ogTitle %>">
+  <meta name="twitter:description" content="<%= _desc %>">
+  <meta name="twitter:image" content="<%= _ogImage %>">
+  <link rel="preload" href="/fonts/saira-cond-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/theme.css">
+  <% if (typeof jsonLd !== 'undefined' && jsonLd) { %><script type="application/ld+json" nonce="<%= nonce %>"><%- JSON.stringify(jsonLd) %></script><% } %>
+</head>
+<%
+  const isHome = path === '/';
+  const navKey = locals.navKey || '';
+  const featuredHref = featuredId ? ('/inventory/' + featuredId) : '/inventory';
+%>
+<body<%= typeof bodyClass !== 'undefined' ? ' class="' + bodyClass + '"' : '' %>>
+<a class="skip-link" href="#main">Skip to content</a>
+<% if (site.demo) { %><div class="demo-banner"><strong>Demonstration</strong> by Radiant InnovaTech · <%= site.name %> is a fictional dealership. Vehicles are sample listings, photography is illustrative stock, and specifications are representative manufacturer data.<% if (site.temporary) { %> Changes you make here are temporary.<% } %></div><% } %>
+<header class="site-header <%= isHome ? '' : 'pinned' %>" <%= isHome ? 'data-sticky' : '' %>>
+  <div class="container bar">
+    <a class="brand" href="/">
+      <span class="mark">APEX<b>·</b>MOTORWERKS</span>
+      <span class="sub hide-sm"><%= site.tagline %></span>
+    </a>
+    <button class="nav-toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false"><%- icon('menu') %></button>
+    <nav class="main-nav" aria-label="Main">
+      <button class="nav-close" data-nav-close aria-label="Close menu"><%- icon('x') %></button>
+      <a href="/inventory" <%- navKey === 'inventory' ? 'aria-current="page"' : '' %>>Inventory</a>
+      <a href="<%= featuredHref %>" <%- navKey === 'featured' ? 'aria-current="page"' : '' %>>Featured</a>
+      <a href="/about" <%- navKey === 'about' ? 'aria-current="page"' : '' %>>Dealership</a>
+      <a href="/contact" <%- navKey === 'contact' ? 'aria-current="page"' : '' %>>Contact</a>
+      <% if (session) { %><a href="/admin">Staff</a><% } %>
+      <a class="btn sm" href="/contact">Book a viewing</a>
+    </nav>
+  </div>
+</header>
+<div class="nav-scrim" data-nav-scrim aria-hidden="true"></div>
+<main id="main" tabindex="-1">

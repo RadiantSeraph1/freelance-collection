@@ -1,0 +1,92 @@
+<%- include('partials/head', {
+  navKey: 'inventory',
+  metaDesc: `Browse ${typeof vehicles !== 'undefined' ? vehicles.length : ''} cars for sale at ${site.name}, Accra — practical cars, SUVs and performance vehicles, with specifications and viewing enquiries.`,
+}) %>
+<%
+  const active = f.q || f.make || f.body || f.transmission || f.sort !== 'newest';
+  const advanced = f.make || f.body || f.transmission || f.sort !== 'newest';
+  const sel = (a, b) => (a === b ? 'selected' : '');
+%>
+<section class="page-head">
+  <div class="container">
+    <div class="crumb"><a href="/">Home</a><%- icon('chevron-right') %> Inventory</div>
+    <h1 class="word-reveal" data-word-reveal>The inventory</h1>
+    <p>Every car we have for sale, across every brand. All examples are demonstration listings — prices are shown on application.</p>
+  </div>
+</section>
+
+<div class="toolbar">
+  <div class="container row">
+    <form class="filter-form" method="get" action="/inventory">
+      <!-- Search is always visible, on every screen size -->
+      <div class="field search">
+        <span class="search-ico" aria-hidden="true"><%- icon('search') %></span>
+        <input type="search" name="q" placeholder="Search make, model or ref…" value="<%= f.q %>"
+          aria-label="Search inventory" autocomplete="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-controls="search-suggest" aria-autocomplete="list"
+          data-search-input>
+        <button class="search-go" type="submit" aria-label="Search">Search</button>
+        <ul class="search-suggest" id="search-suggest" role="listbox" aria-label="Suggestions" data-search-suggest hidden></ul>
+      </div>
+      <!-- "Filters" opens the advanced drawer on mobile; inline on desktop -->
+      <input type="checkbox" id="filter-open" class="filter-cb" aria-hidden="true">
+      <label class="filter-open-btn" for="filter-open"><%- icon('sliders-horizontal') %> Filters<% if (advanced) { %> <span class="filter-dot" aria-hidden="true"></span><% } %></label>
+      <div class="filter-advanced">
+        <div class="filter-advanced-head">
+          <span>Filter &amp; sort</span>
+          <label class="filter-x" for="filter-open" aria-label="Close filters"><%- icon('x') %></label>
+        </div>
+        <div class="field sel">
+          <select name="make" aria-label="Make">
+            <option value="">All makes</option>
+            <% makes.forEach(function (m) { %><option value="<%= m %>" <%= sel(f.make, m) %>><%= m %></option><% }); %>
+          </select>
+        </div>
+        <div class="field sel">
+          <select name="body" aria-label="Body style">
+            <option value="">All body styles</option>
+            <% BODIES.forEach(function (b) { %><option value="<%= b %>" <%= sel(f.body, b) %>><%= label(b) %></option><% }); %>
+          </select>
+        </div>
+        <div class="field sel">
+          <select name="transmission" aria-label="Gearbox">
+            <option value="">All gearboxes</option>
+            <% TRANSMISSIONS.forEach(function (t) { %><option value="<%= t %>" <%= sel(f.transmission, t) %>><%= label(t) %></option><% }); %>
+          </select>
+        </div>
+        <div class="field sel">
+          <select name="sort" aria-label="Sort">
+            <option value="newest" <%= sel(f.sort,'newest') %>>Featured first</option>
+            <option value="year_desc" <%= sel(f.sort,'year_desc') %>>Year: newest</option>
+            <option value="year_asc" <%= sel(f.sort,'year_asc') %>>Year: oldest</option>
+            <option value="power_desc" <%= sel(f.sort,'power_desc') %>>Most powerful</option>
+          </select>
+        </div>
+        <button class="btn sm filter-apply" type="submit">Show results</button>
+      </div>
+      <label class="filter-scrim" for="filter-open" aria-hidden="true"></label>
+    </form>
+    <span class="count"><%= vehicles.length %> <%= vehicles.length === 1 ? 'car' : 'cars' %></span>
+    <% if (active) { %><a class="filter-reset" href="/inventory">Reset all</a><% } %>
+  </div>
+</div>
+
+<section class="band paper">
+  <div class="container">
+    <% if (vehicles.length) { %>
+      <div class="veh-grid">
+        <% vehicles.forEach(function (v) { %><%- include('partials/veh-card', { v: v }) %><% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty">
+        <%- icon('car') %>
+        <h2>No cars match those filters.</h2>
+        <p>Try widening your search, or <a class="textlink" href="/inventory">reset the filters</a>.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<script type="application/json" id="search-index" nonce="<%= nonce %>"><%- JSON.stringify(searchIndex || []) %></script>
+
+<%- include('partials/foot') %>
