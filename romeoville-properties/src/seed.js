@@ -51,8 +51,14 @@ const enquiries = [
 ];
 
 function seed(db, { adminUser, adminPassword }) {
+  // The admin credential is sourced from ADMIN_PASSWORD/ADMIN_USER on every boot,
+  // so changing the env var (and redeploying) updates the login even when the
+  // database was restored from a persisted snapshot.
   if (!db.prepare('SELECT 1 FROM users LIMIT 1').get()) {
     db.prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)')
+      .run(adminUser, hashPassword(adminPassword));
+  } else {
+    db.prepare('UPDATE users SET username = ?, password_hash = ? WHERE id = (SELECT MIN(id) FROM users)')
       .run(adminUser, hashPassword(adminPassword));
   }
   if (db.prepare('SELECT 1 FROM properties LIMIT 1').get()) return;
