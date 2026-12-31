@@ -103,9 +103,11 @@ h1 { letter-spacing: -.02em; }
 /* Transparent header that floats over the hero on the home page */
 body.home .utility { display: none; }
 body.home .site-header { position: sticky; top: 0; z-index: 60; background: transparent; border-bottom-color: transparent; transition: background .3s ease, border-color .3s ease; }
-body.home .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,0)); pointer-events: none; transition: opacity .3s ease; }
-body.home .site-header .brand, body.home .site-header .main-nav > a, body.home .site-header .nav-toggle { color: #fff; }
-body.home .site-header .brand small { color: rgba(255,255,255,.72); }
+/* AR-02: the scrim holds darker across the whole header so white nav text keeps
+   contrast over a bright hero photo, with a text-shadow as a further safeguard. */
+body.home .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.42) 60%, rgba(0,0,0,.12)); pointer-events: none; transition: opacity .3s ease; }
+body.home .site-header .brand, body.home .site-header .main-nav > a, body.home .site-header .nav-toggle { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+body.home .site-header .brand small { color: rgba(255,255,255,.82); }
 body.home .site-header .brand-mark { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.55); color: #fff; }
 body.home .site-header .main-nav > a:hover, body.home .site-header .main-nav > a[aria-current] { border-color: var(--accent-on-dark); }
 body.home .site-header .main-nav .btn { background: #fff; border-color: #fff; color: var(--ink-strong); }

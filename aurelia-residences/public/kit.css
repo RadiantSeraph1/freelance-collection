@@ -398,3 +398,21 @@ html.js .word-reveal.wr-in .wr-word { opacity: 1; transform: none; }
   html.js .word-reveal[data-word-reveal]:not(.wr-ready) { opacity: 1; }
   html.js .wr-word { opacity: 1 !important; transform: none !important; }
 }
+
+/* ===========================================================================
+   RV-03 / SH-09: admin tables collapse to labelled cards on small screens, so
+   no column — above all the row actions — is clipped off the right edge.
+   Opt in with <div class="table-wrap stack"> and data-label on each cell.
+   =========================================================================== */
+@media (max-width: 760px) {
+  .table-wrap.stack { overflow: visible; border: 0; background: transparent; box-shadow: none; }
+  .table-wrap.stack table, .table-wrap.stack tbody, .table-wrap.stack tr, .table-wrap.stack td { display: block; width: auto; }
+  .table-wrap.stack thead { display: none; }
+  .table-wrap.stack tr { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: .75rem; padding: .35rem .25rem; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+  .table-wrap.stack td { white-space: normal; border: 0; padding: .4rem 1rem; display: flex; gap: 1rem; justify-content: space-between; align-items: center; text-align: right; }
+  .table-wrap.stack td::before { content: attr(data-label); font-weight: 700; color: #667085; font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; text-align: left; flex: 0 0 auto; }
+  .table-wrap.stack td[data-label=""]::before, .table-wrap.stack td:not([data-label])::before { content: none; }
+  .table-wrap.stack td.col-thumb { display: none; }
+  .table-wrap.stack td.col-action { justify-content: flex-end; padding-top: .6rem; }
+  .table-wrap.stack td.col-action a { font-weight: 600; }
+}

@@ -66,3 +66,6 @@
 @media (max-width: 760px) {
   input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
 }
+
+/* CBC-06: keep a price and its currency symbol on one line (no mid-figure wrap). */
+.price-tag, .price-xl, .plot-price, td.num { white-space: nowrap; }
