@@ -367,10 +367,13 @@ function createApp(options = {}) {
     };
     const where = ['1 = 1'];
     const params = [];
-    if (f.status === 'open' || f.due) { where.push(`e.status IN (${marks(OPEN_STATUSES)})`); params.push(...OPEN_STATUSES); }
+    // Stage and due are independent predicates (AND); an explicit stage is never
+    // overwritten by the due filter. Closed stages have no follow-up date, so a
+    // closed-stage + due combination correctly returns zero.
+    if (f.status === 'open') { where.push(`e.status IN (${marks(OPEN_STATUSES)})`); params.push(...OPEN_STATUSES); }
     else if (f.status) { where.push('e.status = ?'); params.push(f.status); }
     if (f.source) { where.push('e.source = ?'); params.push(f.source); }
-    if (f.due) where.push("e.next_follow_up <= date('now')");
+    if (f.due) where.push("e.next_follow_up IS NOT NULL AND e.next_follow_up <= date('now')");
     const enquiries = db.prepare(`SELECT e.*, p.ref FROM enquiries e LEFT JOIN plots p ON p.id = e.plot_id
       WHERE ${where.join(' AND ')} ORDER BY e.created_at DESC, e.id DESC`).all(...params);
     res.render('admin/enquiries', { title: 'Enquiries', enquiries, f, today: today(), ENQUIRY_STATUSES, SOURCES });

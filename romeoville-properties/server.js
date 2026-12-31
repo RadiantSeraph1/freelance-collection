@@ -164,7 +164,14 @@ function createApp(options = {}) {
     if (f.currency) add('currency = ?', f.currency);
     if (f.currency && f.min !== null) add('price >= ?', f.min);
     if (f.currency && f.max !== null) add('price <= ?', f.max);
-    const order = { newest: 'created_at DESC, id DESC', price_asc: 'price ASC', price_desc: 'price DESC' }[f.sort];
+    // Price is stored in each listing's own currency and period, so a flat price
+    // sort would interleave e.g. US$ sale prices with GH₵ figures and monthly
+    // rents. Group by listing (sale/rent) then currency so price only ever orders
+    // within a comparable group; no FX conversion is invented.
+    const priceDir = f.sort === 'price_desc' ? 'DESC' : 'ASC';
+    const order = f.sort === 'newest'
+      ? 'created_at DESC, id DESC'
+      : `listing ASC, currency ASC, price ${priceDir}, id DESC`;
     const properties = db.prepare(`SELECT * FROM properties WHERE ${where.join(' AND ')} ORDER BY ${order}`).all(...params);
     const locations = db.prepare("SELECT DISTINCT location FROM properties WHERE status != 'sold' ORDER BY location").all().map((r) => r.location);
     res.render('properties', { title: 'Properties', properties, f, locations, TYPES, LISTINGS, CURRENCIES });
@@ -391,10 +398,13 @@ function createApp(options = {}) {
     };
     const where = ['1 = 1'];
     const params = [];
-    if (f.status === 'open' || f.due) { where.push(`e.status IN (${OPEN_STATUSES.map(() => '?').join(',')})`); params.push(...OPEN_STATUSES); }
+    // Stage and due are independent predicates (AND); an explicit stage is never
+    // overwritten by the due filter. Closed stages have no follow-up date, so a
+    // closed-stage + due combination correctly returns zero.
+    if (f.status === 'open') { where.push(`e.status IN (${OPEN_STATUSES.map(() => '?').join(',')})`); params.push(...OPEN_STATUSES); }
     else if (f.status) { where.push('e.status = ?'); params.push(f.status); }
     if (f.source) { where.push('e.source = ?'); params.push(f.source); }
-    if (f.due) where.push("e.next_follow_up <= date('now')");
+    if (f.due) where.push("e.next_follow_up IS NOT NULL AND e.next_follow_up <= date('now')");
     const enquiries = db.prepare(`SELECT e.*, p.ref, date('now') AS today FROM enquiries e LEFT JOIN properties p ON p.id = e.property_id
       WHERE ${where.join(' AND ')} ORDER BY e.created_at DESC, e.id DESC`).all(...params);
     res.render('admin/enquiries', { title: 'Enquiries', enquiries, f, ENQUIRY_STATUSES, SOURCES });

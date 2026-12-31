@@ -173,6 +173,44 @@ test('staff can log an enquiry and track follow-up', async () => {
   assert.match(dash, /Where enquiries come from/);
 });
 
+test('SH-05: enquiry stage and due filters combine with AND, not OR', async () => {
+  const { cookie, csrf } = await login();
+  const h = { cookie };
+  // A NEW enquiry that is due (follow-up in the past).
+  const r1 = await fetch(`${base}/admin/enquiries`, form({ _csrf: csrf, name: 'NewDue Lead', phone: '+233 24 000 0001', source: 'phone', next_follow_up: '2020-01-01', _headers: h }));
+  // A CONTACTED enquiry that is also due.
+  const r2 = await fetch(`${base}/admin/enquiries`, form({ _csrf: csrf, name: 'ContactedDue Lead', phone: '+233 24 000 0002', source: 'phone', next_follow_up: '2020-01-01', _headers: h }));
+  const id2 = Number(r2.headers.get('location').split('/').pop());
+  await fetch(`${base}/admin/enquiries/${id2}`, form({ _csrf: csrf, status: 'contacted', next_follow_up: '2020-01-01', _headers: h }));
+
+  // status=new & due=1 returns the new+due lead only — not the contacted one.
+  const newDue = await (await fetch(`${base}/admin/enquiries?status=new&due=1`, { headers: h })).text();
+  assert.match(newDue, /NewDue Lead/);
+  assert.doesNotMatch(newDue, /ContactedDue Lead/);
+  // A closed stage + due returns neither (closed leads carry no follow-up date).
+  const wonDue = await (await fetch(`${base}/admin/enquiries?status=won&due=1`, { headers: h })).text();
+  assert.doesNotMatch(wonDue, /NewDue Lead/);
+  assert.doesNotMatch(wonDue, /ContactedDue Lead/);
+});
+
+test('SH-04: price sort never interleaves currencies or sale/rent periods', async () => {
+  const text = await (await fetch(`${base}/properties?sort=price_asc`)).text();
+  const refs = [...text.matchAll(/Ref (RV-\d+)/g)].map((m) => m[1]);
+  assert.ok(refs.length >= 3, 'need several listings to test grouping');
+  const rowOf = (ref) => db.prepare('SELECT listing, currency, price FROM properties WHERE ref = ?').get(ref);
+  const keys = refs.map((r) => { const x = rowOf(r); return x.listing + '|' + x.currency; });
+  // Each listing/currency group is contiguous (never split by another group).
+  [...new Set(keys)].forEach((k) => {
+    for (let i = keys.indexOf(k); i <= keys.lastIndexOf(k); i++) {
+      assert.equal(keys[i], k, `group ${k} is split by another currency/period`);
+    }
+  });
+  // Within each contiguous group, price is non-decreasing.
+  for (let i = 1; i < refs.length; i++) {
+    if (keys[i] === keys[i - 1]) assert.ok(rowOf(refs[i]).price >= rowOf(refs[i - 1]).price, 'price not ascending within group');
+  }
+});
+
 test('production refuses to start without secrets', () => {
   assert.throws(() => createApp({ dbPath: ':memory:', env: { NODE_ENV: 'production' } }), /SESSION_SECRET/);
 });

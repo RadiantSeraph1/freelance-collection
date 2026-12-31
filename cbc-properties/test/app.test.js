@@ -144,6 +144,19 @@ test('CSV export neutralises spreadsheet formulas', async () => {
   assert.match(csv, /"OYH-01","Oyarifa Hills","Akosua Darko"/);
 });
 
+test('SH-05: enquiry stage and due filters combine with AND, not OR', async () => {
+  await staffPost('/admin/enquiries', { name: 'NewDue Lead', phone: '+233 24 000 0001', source: 'phone', next_follow_up: '2020-01-01' });
+  const r2 = await staffPost('/admin/enquiries', { name: 'ContactedDue Lead', phone: '+233 24 000 0002', source: 'phone', next_follow_up: '2020-01-01' });
+  const id2 = Number(r2.headers.get('location').split('/').pop());
+  await staffPost(`/admin/enquiries/${id2}`, { status: 'contacted', next_follow_up: '2020-01-01' });
+  const newDue = await staffGet('/admin/enquiries?status=new&due=1');
+  assert.match(newDue, /NewDue Lead/);
+  assert.doesNotMatch(newDue, /ContactedDue Lead/);
+  const wonDue = await staffGet('/admin/enquiries?status=won&due=1');
+  assert.doesNotMatch(wonDue, /NewDue Lead/);
+  assert.doesNotMatch(wonDue, /ContactedDue Lead/);
+});
+
 test('production refuses to start without secrets', () => {
   assert.throws(() => createApp({ dbPath: ':memory:', env: { NODE_ENV: 'production' } }), /SESSION_SECRET/);
 });

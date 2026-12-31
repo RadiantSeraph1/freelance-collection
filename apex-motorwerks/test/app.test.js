@@ -154,6 +154,21 @@ test('staff can change the flagship campaign and the home hero follows', async (
   assert.equal(camp.vehicle_id, corolla.id);
 });
 
+test('SH-05: enquiry stage and due filters combine with AND, not OR', async () => {
+  const { cookie, csrf } = await login();
+  const h = { cookie };
+  await fetch(`${base}/admin/enquiries`, form({ _csrf: csrf, name: 'NewDue Lead', phone: '+233 24 000 0001', source: 'phone', next_follow_up: '2020-01-01', _headers: h }));
+  const r2 = await fetch(`${base}/admin/enquiries`, form({ _csrf: csrf, name: 'ContactedDue Lead', phone: '+233 24 000 0002', source: 'phone', next_follow_up: '2020-01-01', _headers: h }));
+  const id2 = Number(r2.headers.get('location').split('/').pop());
+  await fetch(`${base}/admin/enquiries/${id2}`, form({ _csrf: csrf, status: 'contacted', next_follow_up: '2020-01-01', _headers: h }));
+  const newDue = await (await fetch(`${base}/admin/enquiries?status=new&due=1`, { headers: h })).text();
+  assert.match(newDue, /NewDue Lead/);
+  assert.doesNotMatch(newDue, /ContactedDue Lead/);
+  const wonDue = await (await fetch(`${base}/admin/enquiries?status=won&due=1`, { headers: h })).text();
+  assert.doesNotMatch(wonDue, /NewDue Lead/);
+  assert.doesNotMatch(wonDue, /ContactedDue Lead/);
+});
+
 test('bad CSRF token is rejected', async () => {
   const { cookie } = await login();
   const res = await fetch(`${base}/admin/vehicles`, {

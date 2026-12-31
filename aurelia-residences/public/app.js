@@ -96,10 +96,34 @@
     var f = function (name) { return calc.querySelector('[name=' + name + ']'); };
     var out = calc.querySelector('[data-calc-out]');
     var note = calc.querySelector('[data-calc-note]');
+    // Validate each field against its own min/max rather than silently clamping,
+    // so an impossible entry shows a clear prompt instead of a misleading figure.
+    function read(name) {
+      var el = f(name);
+      if (!el) return { ok: false };
+      var raw = (el.value || '').trim();
+      var v = Number(raw);
+      var min = el.hasAttribute('min') ? Number(el.getAttribute('min')) : -Infinity;
+      var max = el.hasAttribute('max') ? Number(el.getAttribute('max')) : Infinity;
+      return { ok: raw !== '' && isFinite(v) && v >= min && v <= max, value: v, min: min, max: max };
+    }
     function run() {
-      var deposit = Math.min(Math.max(Number(f('deposit').value) || 0, 0), 90) / 100;
-      var years = Math.max(Number(f('years').value) || 1, 1);
-      var rate = Math.max(Number(f('rate').value) || 0, 0) / 100 / 12;
+      var specs = [['deposit', 'deposit'], ['years', 'term'], ['rate', 'rate']];
+      var vals = {};
+      var bad = [];
+      specs.forEach(function (s) {
+        var r = read(s[0]);
+        vals[s[0]] = r;
+        if (!r.ok) bad.push(s[1] + (isFinite(r.min) && isFinite(r.max) ? ' (' + r.min + '\u2013' + r.max + ')' : ''));
+      });
+      if (bad.length) {
+        out.textContent = 'Enter valid figures';
+        note.textContent = 'Check ' + bad.join(', ') + '.';
+        return;
+      }
+      var deposit = vals.deposit.value / 100;
+      var years = vals.years.value;
+      var rate = vals.rate.value / 100 / 12;
       var loan = price * (1 - deposit);
       var n = years * 12;
       var monthly = rate === 0 ? loan / n : (loan * rate) / (1 - Math.pow(1 + rate, -n));
