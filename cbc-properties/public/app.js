@@ -123,4 +123,19 @@
     }
   }
 
+  // CBC-07: the reservation's agreed price follows the selected plot's listed price,
+  // without clobbering a figure the agent has typed in themselves.
+  document.querySelectorAll('form select[name="plot_id"]').forEach(function (sel) {
+    var price = sel.form && sel.form.querySelector('[name="agreed_price"]');
+    if (!price) return;
+    var opt0 = sel.options[sel.selectedIndex];
+    var prev = opt0 ? (opt0.getAttribute('data-price') || '') : '';
+    sel.addEventListener('change', function () {
+      var opt = sel.options[sel.selectedIndex];
+      var listed = opt ? (opt.getAttribute('data-price') || '') : '';
+      if (price.value === '' || price.value === prev) price.value = listed;
+      prev = listed;
+    });
+  });
+
 })();

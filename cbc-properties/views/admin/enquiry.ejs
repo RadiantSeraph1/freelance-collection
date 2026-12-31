@@ -12,6 +12,7 @@
         <div><dt>Source</dt><dd><%= label(enquiry.source) %></dd></div>
         <div><dt>Received</dt><dd><%= enquiry.created_at %> UTC</dd></div>
         <div><dt>Plot</dt><dd><% if (enquiry.ref) { %><a href="/plots/<%= enquiry.plot_id %>"><%= enquiry.ref %></a> (<%= label(enquiry.plot_status).toLowerCase() %>)<% } else { %>General enquiry<% } %></dd></div>
+        <div><dt>Estate</dt><dd><% if (enquiry.estate_name) { %><a href="/estates/<%= enquiry.estate_ref_id %>"><%= enquiry.estate_name %></a><% } else { %>—<% } %></dd></div>
       </dl>
       <h2>Message</h2>
       <p class="desc"><%= enquiry.message || 'No message.' %></p>

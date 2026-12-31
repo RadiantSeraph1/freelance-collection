@@ -123,6 +123,11 @@ function openDb(path) {
   if (!db.prepare('PRAGMA table_info(estates)').all().some((c) => c.name === 'image_url')) {
     db.exec("ALTER TABLE estates ADD COLUMN image_url TEXT NOT NULL DEFAULT ''");
   }
+  // CBC-04: enquiries carry the estate they are about, so estate-page and general
+  // enquiries are not saved without context.
+  if (!db.prepare('PRAGMA table_info(enquiries)').all().some((c) => c.name === 'estate_id')) {
+    db.exec('ALTER TABLE enquiries ADD COLUMN estate_id INTEGER REFERENCES estates(id)');
+  }
   return db;
 }
 

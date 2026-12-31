@@ -144,6 +144,25 @@ test('CSV export neutralises spreadsheet formulas', async () => {
   assert.match(csv, /"OYH-01","Oyarifa Hills","Akosua Darko"/);
 });
 
+test('CBC-04: an estate-page enquiry records and shows its estate', async () => {
+  const res = await post('/enquiries', { name: 'Estate Visitor', phone: '+233 24 000 0003', estate_id: '1', message: 'Interested in this estate' });
+  assert.equal(res.status, 303);
+  const row = db.prepare("SELECT * FROM enquiries WHERE name = 'Estate Visitor'").get();
+  assert.equal(row.estate_id, 1);
+  assert.equal(row.plot_id, null);
+  const estateName = db.prepare('SELECT name FROM estates WHERE id = 1').get().name;
+  assert.ok((await staffGet('/admin/enquiries')).includes(estateName), 'admin list shows the estate for a plot-less enquiry');
+  assert.ok((await staffGet(`/admin/enquiries/${row.id}`)).includes(estateName), 'enquiry detail shows the estate');
+});
+
+test('CBC-07: a new reservation prefills the agreed price from the plot', async () => {
+  const html = await staffGet('/admin/sales/new?plot=2');
+  const price = db.prepare('SELECT price FROM plots WHERE id = 2').get().price;
+  assert.match(html, new RegExp('name="agreed_price"[^>]*value="' + price + '"'));
+  // Options carry data-price so the agreed price can follow the dropdown client-side.
+  assert.match(html, /<option value="2" data-price="\d+"/);
+});
+
 test('SH-05: enquiry stage and due filters combine with AND, not OR', async () => {
   await staffPost('/admin/enquiries', { name: 'NewDue Lead', phone: '+233 24 000 0001', source: 'phone', next_follow_up: '2020-01-01' });
   const r2 = await staffPost('/admin/enquiries', { name: 'ContactedDue Lead', phone: '+233 24 000 0002', source: 'phone', next_follow_up: '2020-01-01' });

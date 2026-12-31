@@ -1,6 +1,7 @@
 <% if (errors.length) { %><ul class="errors"><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul><% } %>
 <form method="post" action="/enquiries" class="stack">
   <% if (locals.plot && plot) { %><input type="hidden" name="plot_id" value="<%= plot.id %>"><% } %>
+  <% if (locals.estate && estate) { %><input type="hidden" name="estate_id" value="<%= estate.id %>"><% } %>
   <label>Your name <input name="name" required maxlength="100" autocomplete="name" value="<%= form.name || '' %>"></label>
   <div class="row">
     <label>Phone / WhatsApp <input name="phone" type="tel" maxlength="30" autocomplete="tel" value="<%= form.phone || '' %>"></label>

@@ -7,7 +7,7 @@
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <input type="hidden" name="enquiry_id" value="<%= v(form.enquiry_id) %>">
     <div class="row">
-      <label>Plot <select name="plot_id" required><option value="">Choose an available plot…</option><% plots.forEach((p) => { %><option value="<%= p.id %>" <%= form.plot_id === p.id ? 'selected' : '' %>><%= p.ref %> – listed at <%= money(p.price) %></option><% }) %></select></label>
+      <label>Plot <select name="plot_id" required><option value="">Choose an available plot…</option><% plots.forEach((p) => { %><option value="<%= p.id %>" data-price="<%= p.price %>" <%= form.plot_id === p.id ? 'selected' : '' %>><%= p.ref %> – listed at <%= money(p.price) %></option><% }) %></select></label>
       <label>Agreed price (<%= site.currency %>) <input name="agreed_price" type="number" min="1" required value="<%= v(form.agreed_price) %>"></label>
       <label>Hold the plot until <input name="reservation_expires" type="date" value="<%= v(form.reservation_expires) %>"></label>
     </div>

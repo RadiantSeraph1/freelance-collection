@@ -12,7 +12,7 @@
     <tbody><% enquiries.forEach((e) => { const open = !['won','lost'].includes(e.status); %><tr>
       <td><%= e.created_at.slice(0, 10) %></td>
       <td><a href="/admin/enquiries/<%= e.id %>"><%= e.name %></a></td>
-      <td><%= e.ref || 'General' %></td><td><%= label(e.source) %></td>
+      <td><% if (e.ref) { %><%= e.ref %><% } else if (e.estate_name) { %><%= e.estate_name %> <span class="muted">(estate)</span><% } else { %>General<% } %></td><td><%= label(e.source) %></td>
       <td><span class="badge <%= e.status === 'new' ? 'warn' : e.status === 'won' ? 'ok' : '' %>"><%= label(e.status) %></span></td>
       <td><%= e.assigned_to || 'Unassigned' %></td>
       <td><% if (open && e.next_follow_up) { %><span class="<%= e.next_follow_up <= today ? 'overdue' : '' %>"><%= e.next_follow_up %></span><% } else if (open) { %><span class="overdue">Not set</span><% } else { %>–<% } %></td>

@@ -206,8 +206,12 @@ function createApp(options = {}) {
     if (errors.length) {
       return res.status(400).render(plot ? 'plot' : 'contact', { title: plot ? `Plot ${plot.ref}` : 'Contact us', plot, errors, form, ...(plot ? plotExtras(plot) : {}) });
     }
-    db.prepare("INSERT INTO enquiries (plot_id, name, phone, email, message, source, next_follow_up) VALUES (?, ?, ?, ?, ?, 'website', date('now'))")
-      .run(plot ? plot.id : null, form.name, form.phone, form.email, form.message);
+    // Capture estate context: from the plot when one is chosen, otherwise from the
+    // estate page's hidden field, so no enquiry is saved without it (CBC-04).
+    const estateId = plot ? plot.estate_id
+      : ((db.prepare('SELECT id FROM estates WHERE id = ?').get(intOrNull(req.body.estate_id)) || {}).id || null);
+    db.prepare("INSERT INTO enquiries (plot_id, estate_id, name, phone, email, message, source, next_follow_up) VALUES (?, ?, ?, ?, ?, ?, 'website', date('now'))")
+      .run(plot ? plot.id : null, estateId, form.name, form.phone, form.email, form.message);
     res.redirect(303, '/enquiries/thanks');
   });
 
@@ -374,7 +378,9 @@ function createApp(options = {}) {
     else if (f.status) { where.push('e.status = ?'); params.push(f.status); }
     if (f.source) { where.push('e.source = ?'); params.push(f.source); }
     if (f.due) where.push("e.next_follow_up IS NOT NULL AND e.next_follow_up <= date('now')");
-    const enquiries = db.prepare(`SELECT e.*, p.ref FROM enquiries e LEFT JOIN plots p ON p.id = e.plot_id
+    const enquiries = db.prepare(`SELECT e.*, p.ref, es.name AS estate_name, es.code AS estate_code
+      FROM enquiries e LEFT JOIN plots p ON p.id = e.plot_id
+      LEFT JOIN estates es ON es.id = COALESCE(p.estate_id, e.estate_id)
       WHERE ${where.join(' AND ')} ORDER BY e.created_at DESC, e.id DESC`).all(...params);
     res.render('admin/enquiries', { title: 'Enquiries', enquiries, f, today: today(), ENQUIRY_STATUSES, SOURCES });
   });
@@ -397,14 +403,17 @@ function createApp(options = {}) {
     if (!form.phone && !form.email) errors.push('Enter a phone number or an email address.');
     if (errors.length) return res.status(400).render('admin/enquiry-new', { title: 'Log an enquiry', errors, form, ...enquiryFormData() });
     const plot = getPlot(form.plot_id);
-    const result = db.prepare(`INSERT INTO enquiries (plot_id, name, phone, email, message, source, assigned_to, next_follow_up)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(plot ? plot.id : null, form.name, form.phone, form.email, form.message, form.source, form.assigned_to, form.next_follow_up);
+    const result = db.prepare(`INSERT INTO enquiries (plot_id, estate_id, name, phone, email, message, source, assigned_to, next_follow_up)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(plot ? plot.id : null, plot ? plot.estate_id : null, form.name, form.phone, form.email, form.message, form.source, form.assigned_to, form.next_follow_up);
     res.redirect(303, `/admin/enquiries/${result.lastInsertRowid}`);
   });
 
   admin.get('/enquiries/:id', (req, res, next) => {
-    const enquiry = db.prepare(`SELECT e.*, p.ref, p.status AS plot_status FROM enquiries e LEFT JOIN plots p ON p.id = e.plot_id WHERE e.id = ?`).get(intOrNull(req.params.id));
+    const enquiry = db.prepare(`SELECT e.*, p.ref, p.status AS plot_status, es.name AS estate_name, es.code AS estate_code, es.id AS estate_ref_id
+      FROM enquiries e LEFT JOIN plots p ON p.id = e.plot_id
+      LEFT JOIN estates es ON es.id = COALESCE(p.estate_id, e.estate_id)
+      WHERE e.id = ?`).get(intOrNull(req.params.id));
     if (!enquiry) return next();
     const notes = db.prepare('SELECT * FROM enquiry_notes WHERE enquiry_id = ? ORDER BY created_at DESC, id DESC').all(enquiry.id);
     const sale = db.prepare('SELECT id FROM sales WHERE enquiry_id = ?').get(enquiry.id);

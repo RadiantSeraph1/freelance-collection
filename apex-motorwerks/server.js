@@ -312,9 +312,14 @@ function createApp(options = {}) {
     try {
       const existing = db.prepare('SELECT * FROM campaign WHERE id = 1').get() || {};
       const vehicle = db.prepare('SELECT * FROM vehicles WHERE id = ?').get(intOrNull(req.body.vehicle_id));
-      // Hero image: keep existing, clear on request, accept a pasted link, or an upload.
+      // APX-02: when the flagship vehicle changes, copy and imagery written for the
+      // previous car must not carry over (e.g. a Porsche track photo on a Corolla).
+      // A stale hero image is dropped, and any field left unchanged from the previous
+      // vehicle is cleared so it regenerates from the new car's own details.
+      const vehicleChanged = (existing.vehicle_id || null) !== (vehicle ? vehicle.id : null);
+      // Hero image: keep existing, clear on request or vehicle change, accept a pasted link, or an upload.
       let hero_image = existing.hero_image || '';
-      if (req.body.remove_image) hero_image = '';
+      if (req.body.remove_image || vehicleChanged) hero_image = '';
       const pasted = clean(req.body.hero_image, 500);
       if (pasted) hero_image = pasted;
       const uploaded = (await storeUploads((req.files || {}).image_file, { env }))[0];
@@ -322,13 +327,20 @@ function createApp(options = {}) {
       const errors = [];
       if (req.uploadError) errors.push(req.uploadError);
       if (hero_image && !okLink(hero_image)) errors.push('The hero image link must start with https:// (or be an uploaded photo).');
+      // A text field submitted unchanged after a vehicle switch is blanked so
+      // getCampaign rebuilds it from the new vehicle rather than keeping old copy.
+      const copyField = (name, max) => {
+        const v = clean(req.body[name], max);
+        return vehicleChanged && v === (existing[name] || '') ? '' : v;
+      };
+      const claimsIn = String(req.body.claims || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 4).join('\n');
       const data = {
         vehicle_id: vehicle ? vehicle.id : null,
-        eyebrow: clean(req.body.eyebrow, 80),
-        headline: clean(req.body.headline, 80),
-        subhead: clean(req.body.subhead, 300),
-        cta_label: clean(req.body.cta_label, 60),
-        claims: String(req.body.claims || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 4).join('\n'),
+        eyebrow: copyField('eyebrow', 80),
+        headline: copyField('headline', 80),
+        subhead: copyField('subhead', 300),
+        cta_label: copyField('cta_label', 60),
+        claims: vehicleChanged && claimsIn === (existing.claims || '') ? '' : claimsIn,
         hero_image,
       };
       if (errors.length) {

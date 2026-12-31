@@ -26,7 +26,7 @@
 <section class="section alt">
   <div class="container split start">
     <div><span class="eyebrow">Interested?</span><h2>Ask about <%= estate.name %></h2><p class="lead">Tell us which plot you like and we will arrange a visit and share the payment options.</p></div>
-    <div class="form-card"><%- include('partials/enquiry-form', { plot: null }) %></div>
+    <div class="form-card"><%- include('partials/enquiry-form', { plot: null, estate }) %></div>
   </div>
 </section>
 <%- include('partials/foot') %>

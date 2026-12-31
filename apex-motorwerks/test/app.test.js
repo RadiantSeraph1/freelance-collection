@@ -154,6 +154,37 @@ test('staff can change the flagship campaign and the home hero follows', async (
   assert.equal(camp.vehicle_id, corolla.id);
 });
 
+test('APX-02: switching the flagship vehicle drops the previous car\'s image and copy', async () => {
+  const { cookie, csrf } = await login();
+  const h = { cookie };
+  const gt3 = db.prepare("SELECT * FROM vehicles WHERE ref='APX-901'").get();
+  const corolla = db.prepare("SELECT * FROM vehicles WHERE ref='APX-908'").get();
+  // Campaign set to the GT3 RS with a bespoke track image and GT3 copy.
+  await fetch(`${base}/admin/campaign`, form({
+    _csrf: csrf, vehicle_id: String(gt3.id), eyebrow: 'This month', headline: '911 GT3 RS',
+    subhead: 'The pinnacle of the range.', cta_label: 'Explore the GT3 RS',
+    claims: '4.0-litre flat-six', hero_image: 'https://example.com/gt3-track.jpg', _headers: h,
+  }));
+  assert.equal(db.prepare('SELECT hero_image FROM campaign WHERE id = 1').get().hero_image, 'https://example.com/gt3-track.jpg');
+  assert.match(await (await fetch(`${base}/`)).text(), /Downforce you can feel/); // GT3-only engineering section
+
+  // Switch to the Corolla, carelessly submitting the SAME (now stale) GT3 copy the
+  // form would pre-fill, and no new image — exactly the APX-02 failure scenario.
+  await fetch(`${base}/admin/campaign`, form({
+    _csrf: csrf, vehicle_id: String(corolla.id), eyebrow: 'This month', headline: '911 GT3 RS',
+    subhead: 'The pinnacle of the range.', cta_label: 'Explore the GT3 RS',
+    claims: '4.0-litre flat-six', _headers: h,
+  }));
+  const camp = db.prepare('SELECT * FROM campaign WHERE id = 1').get();
+  assert.equal(camp.vehicle_id, corolla.id);
+  assert.equal(camp.hero_image, '', 'stale GT3 hero image must be dropped on a vehicle switch');
+  assert.equal(camp.headline, '', 'stale GT3 headline is cleared so it regenerates from the new vehicle');
+  const home = await (await fetch(`${base}/`)).text();
+  assert.doesNotMatch(home, /Downforce you can feel/); // no GT3 engineering content for a Corolla
+  assert.doesNotMatch(home, /gt3-track\.jpg/);         // no Porsche photo
+  assert.match(home, /Toyota Corolla/);                // headline regenerated from the car
+});
+
 test('SH-05: enquiry stage and due filters combine with AND, not OR', async () => {
   const { cookie, csrf } = await login();
   const h = { cookie };
