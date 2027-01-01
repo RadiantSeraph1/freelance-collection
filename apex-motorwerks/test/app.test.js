@@ -102,6 +102,13 @@ test('staff can create a vehicle', async () => {
   const row = db.prepare("SELECT * FROM vehicles WHERE model = '718 Cayman GT4'").get();
   assert.ok(row, 'vehicle was inserted');
   assert.match(row.ref, /^APX-\d+$/);
+
+  // SH-08: an out-of-range model year is rejected, not saved.
+  const bad = await fetch(`${base}/admin/vehicles`, {
+    ...form({ _csrf: csrf, make: 'Toyota', model: 'Future Concept', year: '3000', body: 'coupe', transmission: 'manual', drivetrain: 'rwd', fuel: 'petrol', status: 'available', _headers: { cookie } }),
+  });
+  assert.equal(bad.status, 400);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM vehicles WHERE model = 'Future Concept'").get().n, 0);
 });
 
 test('staff can edit a vehicle and remove a gallery photo', async () => {

@@ -385,7 +385,9 @@ function createApp(options = {}) {
     const errors = [];
     if (v.make.length < 2) errors.push('Enter the make (for example “Toyota”).');
     if (v.model.length < 2) errors.push('Enter the model (for example “RAV4”).');
+    const maxYear = new Date().getFullYear() + 1;
     if (v.year === null) errors.push('Enter the model year.');
+    else if (v.year < 1950 || v.year > maxYear) errors.push(`Enter a model year between 1950 and ${maxYear}.`);
     return { v, errors };
   }
 
