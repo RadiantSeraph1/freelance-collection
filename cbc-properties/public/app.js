@@ -138,4 +138,12 @@
     });
   });
 
+  // Confirm destructive actions (progressive enhancement; without JS the form still submits).
+  document.addEventListener('submit', (e) => {
+    const f = e.target;
+    if (f instanceof HTMLFormElement && f.dataset.confirm && !window.confirm(f.dataset.confirm)) {
+      e.preventDefault();
+    }
+  }, true);
+
 })();

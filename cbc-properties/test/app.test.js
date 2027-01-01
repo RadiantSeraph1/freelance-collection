@@ -100,10 +100,11 @@ test('reservation lifecycle: reserve, pay, milestones, sold, cancel', async () =
   assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '300000', paid_on: '2026-01-06' })).status, 303);
   assert.equal(plot(3).status, 'sold');
 
-  // Removing a payment reopens the balance.
+  // Voiding a payment reopens the balance but keeps the row on the ledger.
   const last = db.prepare('SELECT id FROM payments WHERE sale_id = ? ORDER BY id DESC').get(saleId);
   await staffPost(`/admin/sales/${saleId}/payments/${last.id}/delete`);
   assert.equal(plot(3).status, 'reserved');
+  assert.ok(db.prepare('SELECT voided_on FROM payments WHERE id = ?').get(last.id).voided_on, 'voided payment is kept, not deleted');
 
   // Milestones: tick with note, then undo.
   const first = db.prepare('SELECT id FROM milestones WHERE sale_id = ? AND position = 1').get(saleId);
@@ -122,7 +123,9 @@ test('reservation lifecycle: reserve, pay, milestones, sold, cancel', async () =
   assert.equal((await staffPost(`/admin/sales/${saleId}/cancel`, { reason: 'Customer withdrew' })).status, 303);
   assert.equal(plot(3).status, 'available');
   assert.equal((await staffPost(`/admin/sales/${saleId}/payments`, { amount: '100', paid_on: '2026-01-07' })).status, 400);
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM payments WHERE sale_id = ?').get(saleId).n, 1);
+  // Immutable ledger: both payments are kept on record, one of them voided.
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM payments WHERE sale_id = ?').get(saleId).n, 2);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM payments WHERE sale_id = ? AND voided_on IS NULL').get(saleId).n, 1);
 });
 
 test('dashboard flags lapsed reservations and reports add up', async () => {
@@ -257,4 +260,18 @@ test('SH-01: a failed save answers 503 instead of reporting success', async () =
   });
   assert.equal(res.status, 503, 'a failed upload must not report success');
   srv.close();
+});
+
+test('CBC-01: createSale claims the plot atomically, refusing a double reservation', () => {
+  const { createSale } = require('../src/db');
+  const app = createApp({ dbPath: ':memory:', env: { ADMIN_PASSWORD: 'p', SESSION_SECRET: 's', SEED_DEMO: 'on', DEMO_PASSWORD: 'd', AGENT_DEMO_PASSWORD: 'd' } });
+  const d = app.locals.db;
+  const p = d.prepare("SELECT id FROM plots WHERE status = 'available' LIMIT 1").get();
+  const base = { customer_name: 'A', phone: '+233 20 000 0000', email: '', agreed_price: 100000, handled_by: '', reservation_expires: null, enquiry_id: null };
+  const id1 = createSale(d, { ...base, plot_id: p.id });
+  assert.ok(id1);
+  assert.equal(d.prepare('SELECT status FROM plots WHERE id = ?').get(p.id).status, 'reserved');
+  // A second reservation of the same plot is rejected and leaves no extra active sale.
+  assert.throws(() => createSale(d, { ...base, plot_id: p.id, customer_name: 'B' }), /PLOT_UNAVAILABLE/);
+  assert.equal(d.prepare("SELECT COUNT(*) AS n FROM sales WHERE plot_id = ? AND status = 'active'").get(p.id).n, 1);
 });

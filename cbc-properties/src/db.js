@@ -128,6 +128,12 @@ function openDb(path) {
   if (!db.prepare('PRAGMA table_info(enquiries)').all().some((c) => c.name === 'estate_id')) {
     db.exec('ALTER TABLE enquiries ADD COLUMN estate_id INTEGER REFERENCES estates(id)');
   }
+  // Payments are an immutable ledger: a correction voids a row (keeping it for the
+  // audit trail) rather than deleting it. Voided rows are excluded from every total.
+  if (!db.prepare('PRAGMA table_info(payments)').all().some((c) => c.name === 'voided_on')) {
+    db.exec('ALTER TABLE payments ADD COLUMN voided_on TEXT');
+    db.exec("ALTER TABLE payments ADD COLUMN voided_by TEXT NOT NULL DEFAULT ''");
+  }
   return db;
 }
 
@@ -135,27 +141,44 @@ function openDb(path) {
 // documentation progress and the step it is currently waiting on.
 const SALE_SELECT = `
   SELECT s.*, p.ref, p.plot_no, p.demarcation, e.name AS estate_name,
-    COALESCE((SELECT SUM(amount) FROM payments WHERE sale_id = s.id), 0) AS paid,
+    COALESCE((SELECT SUM(amount) FROM payments WHERE sale_id = s.id AND voided_on IS NULL), 0) AS paid,
     (SELECT COUNT(*) FROM milestones WHERE sale_id = s.id) AS steps,
     (SELECT COUNT(*) FROM milestones WHERE sale_id = s.id AND done_on IS NOT NULL) AS steps_done,
     (SELECT label FROM milestones WHERE sale_id = s.id AND done_on IS NULL ORDER BY position LIMIT 1) AS next_step
   FROM sales s JOIN plots p ON p.id = s.plot_id JOIN estates e ON e.id = p.estate_id`;
 
+// Creates a reservation atomically. The plot is claimed with a single conditional
+// UPDATE inside a transaction, so two requests racing for the same available plot
+// cannot both succeed: the loser sees zero rows changed and the whole sale is rolled
+// back with a PLOT_UNAVAILABLE error. Without this, both could pass an earlier
+// "is it available?" check and create two active sales on one plot.
 function createSale(db, sale) {
-  const result = db.prepare(`INSERT INTO sales (plot_id, enquiry_id, customer_name, phone, email, agreed_price, handled_by, reservation_expires)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(sale.plot_id, sale.enquiry_id ?? null, sale.customer_name, sale.phone || '', sale.email || '', sale.agreed_price, sale.handled_by || '', sale.reservation_expires ?? null);
-  const id = Number(result.lastInsertRowid);
-  const insert = db.prepare('INSERT INTO milestones (sale_id, position, label) VALUES (?, ?, ?)');
-  MILESTONES.forEach((label, i) => insert.run(id, i + 1, label));
-  syncPlotStatus(db, sale.plot_id);
-  return id;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const claim = db.prepare("UPDATE plots SET status = 'reserved' WHERE id = ? AND status = 'available'").run(sale.plot_id);
+    if (claim.changes === 0) {
+      const err = new Error('PLOT_UNAVAILABLE');
+      err.code = 'PLOT_UNAVAILABLE';
+      throw err;
+    }
+    const result = db.prepare(`INSERT INTO sales (plot_id, enquiry_id, customer_name, phone, email, agreed_price, handled_by, reservation_expires)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(sale.plot_id, sale.enquiry_id ?? null, sale.customer_name, sale.phone || '', sale.email || '', sale.agreed_price, sale.handled_by || '', sale.reservation_expires ?? null);
+    const id = Number(result.lastInsertRowid);
+    const insert = db.prepare('INSERT INTO milestones (sale_id, position, label) VALUES (?, ?, ?)');
+    MILESTONES.forEach((label, i) => insert.run(id, i + 1, label));
+    db.exec('COMMIT');
+    return id;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 }
 
 // A plot's status follows its sale: no active sale = available, an active
 // sale = reserved, and fully paid = sold.
 function syncPlotStatus(db, plotId) {
-  const sale = db.prepare(`SELECT s.agreed_price, COALESCE((SELECT SUM(amount) FROM payments WHERE sale_id = s.id), 0) AS paid
+  const sale = db.prepare(`SELECT s.agreed_price, COALESCE((SELECT SUM(amount) FROM payments WHERE sale_id = s.id AND voided_on IS NULL), 0) AS paid
     FROM sales s WHERE s.plot_id = ? AND s.status = 'active'`).get(plotId);
   const status = !sale ? 'available' : sale.paid >= sale.agreed_price ? 'sold' : 'reserved';
   db.prepare('UPDATE plots SET status = ? WHERE id = ?').run(status, plotId);

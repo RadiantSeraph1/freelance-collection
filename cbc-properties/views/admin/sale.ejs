@@ -25,9 +25,9 @@
       <% if (payments.length) { %>
       <div class="table-wrap"><table>
         <thead><tr><th>Date</th><th>Method</th><th>Reference</th><th class="num">Amount</th><th></th></tr></thead>
-        <tbody><% payments.forEach((p) => { %><tr>
+        <tbody><% payments.forEach((p) => { %><tr<%= p.voided_on ? ' class="voided"' : '' %>>
           <td><%= p.paid_on %></td><td><%= p.method %></td><td><%= p.reference || '–' %></td><td class="num"><%= money(p.amount) %></td>
-          <td><% if (active) { %><form method="post" action="/admin/sales/<%= sale.id %>/payments/<%= p.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Remove</button></form><% } %></td>
+          <td><% if (p.voided_on) { %><span class="muted">Voided <%= p.voided_on %></span><% } else if (active) { %><form method="post" action="/admin/sales/<%= sale.id %>/payments/<%= p.id %>/delete" data-confirm="Void this payment of <%= money(p.amount) %>? It stays on the record as voided."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Void</button></form><% } %></td>
         </tr><% }) %></tbody>
       </table></div>
       <% } else { %><p class="muted">No payments recorded yet.</p><% } %>

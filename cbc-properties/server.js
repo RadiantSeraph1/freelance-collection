@@ -255,7 +255,7 @@ function createApp(options = {}) {
   admin.get('/', (req, res) => {
     const count = (sql, ...p) => db.prepare(sql).get(...p).n;
     const totals = db.prepare(`SELECT COALESCE(SUM(agreed_price), 0) AS value,
-      COALESCE(SUM((SELECT SUM(amount) FROM payments WHERE sale_id = s.id)), 0) AS paid FROM sales s WHERE status = 'active'`).get();
+      COALESCE(SUM((SELECT SUM(amount) FROM payments WHERE sale_id = s.id AND voided_on IS NULL)), 0) AS paid FROM sales s WHERE status = 'active'`).get();
     const stats = {
       available: count("SELECT COUNT(*) AS n FROM plots WHERE status = 'available'"),
       newEnquiries: count("SELECT COUNT(*) AS n FROM enquiries WHERE status = 'new'"),
@@ -440,7 +440,7 @@ function createApp(options = {}) {
     const f = { view: oneOf(req.query.view, ['active', 'owing', 'lapsed', 'completed', 'cancelled'], 'active') };
     const where = {
       active: "s.status = 'active'",
-      owing: "s.status = 'active' AND COALESCE((SELECT SUM(amount) FROM payments WHERE sale_id = s.id), 0) < s.agreed_price",
+      owing: "s.status = 'active' AND COALESCE((SELECT SUM(amount) FROM payments WHERE sale_id = s.id AND voided_on IS NULL), 0) < s.agreed_price",
       lapsed: LAPSED,
       completed: "s.status = 'active' AND NOT EXISTS (SELECT 1 FROM milestones m WHERE m.sale_id = s.id AND m.done_on IS NULL)",
       cancelled: "s.status = 'cancelled'",
@@ -483,7 +483,15 @@ function createApp(options = {}) {
     if (errors.length) return res.status(400).render('admin/sale-new', { title: 'New reservation', errors, form, ...saleFormData(form.plot_id) });
 
     const enquiry = db.prepare('SELECT * FROM enquiries WHERE id = ?').get(form.enquiry_id);
-    const id = createSale(db, { ...form, enquiry_id: enquiry ? enquiry.id : null });
+    let id;
+    try {
+      id = createSale(db, { ...form, enquiry_id: enquiry ? enquiry.id : null });
+    } catch (err) {
+      if (err.code === 'PLOT_UNAVAILABLE') {
+        return res.status(409).render('admin/sale-new', { title: 'New reservation', errors: [`Plot ${plot.ref} was just reserved by someone else. Please choose another plot.`], form, ...saleFormData(form.plot_id) });
+      }
+      throw err;
+    }
     if (enquiry) {
       db.prepare("UPDATE enquiries SET status = 'won', next_follow_up = NULL, updated_at = datetime('now') WHERE id = ?").run(enquiry.id);
       db.prepare('INSERT INTO enquiry_notes (enquiry_id, note, author) VALUES (?, ?, ?)').run(enquiry.id, `Plot ${plot.ref} reserved.`, req.session.user);
@@ -526,8 +534,10 @@ function createApp(options = {}) {
     res.redirect(303, `/admin/sales/${sale.id}`);
   }));
 
+  // A payment is never deleted — it is voided, so the ledger keeps the full history.
   admin.post('/sales/:id/payments/:pid/delete', withActiveSale((req, res, sale) => {
-    db.prepare('DELETE FROM payments WHERE id = ? AND sale_id = ?').run(intOrNull(req.params.pid), sale.id);
+    db.prepare("UPDATE payments SET voided_on = date('now'), voided_by = ? WHERE id = ? AND sale_id = ? AND voided_on IS NULL")
+      .run(req.session.user, intOrNull(req.params.pid), sale.id);
     syncPlotStatus(db, sale.plot_id);
     res.redirect(303, `/admin/sales/${sale.id}`);
   }));
