@@ -3,8 +3,10 @@
 //
 // How it works: on a cold start the saved file is downloaded to /tmp and opened;
 // after any request that changed the database, the file is uploaded again before
-// the response is finished. If no Blob token is configured, the app falls back to
-// an in-memory database that is re-seeded on every start.
+// the response is finished. If that upload fails, the request answers 503 rather
+// than reporting a success that would be lost on the next cold start. If no Blob
+// token is configured, the app falls back to an in-memory database that is
+// re-seeded on every start.
 //
 // Limits: this is a snapshot, not a shared database. If Vercel runs several
 // instances at once, each works from its own copy and the last upload wins. That is
@@ -26,16 +28,20 @@ async function restoreFile(client, key, file) {
 }
 
 // Uploads are queued one after another so an older snapshot never overwrites a newer one.
+// The returned promise REJECTS when the upload fails, so the caller can avoid telling the
+// user their change was saved when it was not. The internal queue still continues, so a
+// later request can retry the upload (which also carries the earlier unsaved change).
 function makeSaver(client, db, key, file) {
   let chain = Promise.resolve();
   return () => {
-    chain = chain.then(async () => {
+    const run = chain.then(async () => {
       db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
       await client.put(key, fs.readFileSync(file), {
         access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/octet-stream',
       });
-    }).catch((err) => { console.error('Could not save the database to Blob storage:', err.message); });
-    return chain;
+    });
+    chain = run.then(() => {}, () => {}); // keep the queue alive regardless of this result
+    return run;
   };
 }
 
@@ -74,7 +80,21 @@ function buildHandler({ name, createApp, env = process.env, client, tmpDir = os.
         res.end = end;
         const changed = db.prepare('SELECT total_changes() AS n').get().n !== before;
         if (!changed) return end.apply(this, args);
-        save().then(() => end.apply(this, args));
+        save().then(
+          () => end.apply(this, args),
+          (err) => {
+            // The change could not be persisted — do not report success. Replace the
+            // response with a 503 so the user knows to try again.
+            console.error('Could not save the database to Blob storage:', err.message);
+            if (res.headersSent) return void this.destroy();
+            res.statusCode = 503;
+            res.removeHeader('Location');
+            res.removeHeader('Content-Length');
+            res.removeHeader('ETag');
+            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+            return end.call(this, 'Your changes could not be saved just now. Please try again in a moment.');
+          },
+        );
         return this;
       };
       return app(req, res, next);

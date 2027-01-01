@@ -218,3 +218,23 @@ test('bad CSRF token is rejected', async () => {
 test('unknown routes return 404', async () => {
   assert.equal((await fetch(`${base}/no-such-page`)).status, 404);
 });
+
+test('SH-01: a failed save answers 503 instead of reporting success', async () => {
+  const { buildHandler } = require('../src/persist');
+  const store = new Map();
+  let failPut = false;
+  const client = {
+    async get(key) { return store.has(key) ? { stream: new Response(store.get(key)).body } : null; },
+    async put(key, body) { if (failPut) throw new Error('blob down'); store.set(key, Buffer.from(body)); },
+  };
+  const env = { BLOB_READ_WRITE_TOKEN: 'fake', ADMIN_PASSWORD: 'p', SESSION_SECRET: 's', UPLOAD_DIR: uploadDir };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'apx-persist-'));
+  const handler = buildHandler({ name: 'apex', env, client, tmpDir: dir, createApp: (o) => require('../server').createApp({ ...o, env }) });
+  const srv = await new Promise((resolve) => { const s = require('node:http').createServer(handler).listen(0, () => resolve(s)); });
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  assert.equal((await fetch(`${url}/healthz`)).status, 200);
+  failPut = true;
+  const res = await fetch(`${url}/enquiries`, form({ name: 'Unsaved', phone: '+233245550001' }));
+  assert.equal(res.status, 503, 'a failed upload must not report success');
+  srv.close();
+});

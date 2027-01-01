@@ -315,3 +315,26 @@ test('persistence: when storage fails the app answers 503 and retries later', as
   assert.equal((await fetch(`${url}/healthz`)).status, 200);
   srv.close();
 });
+
+test('SH-01: a failed save answers 503 instead of reporting success', async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { buildHandler } = require('../src/persist');
+  const store = new Map();
+  let failPut = false;
+  const client = {
+    async get(key) { return store.has(key) ? { stream: new Response(store.get(key)).body } : null; },
+    async put(key, body) { if (failPut) throw new Error('blob down'); store.set(key, Buffer.from(body)); },
+  };
+  const env = { BLOB_READ_WRITE_TOKEN: 'fake', ADMIN_PASSWORD: 'p', SESSION_SECRET: 's' };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'persist-d-'));
+  const handler = buildHandler({ name: 'romeoville', env, client, tmpDir: dir, createApp: (o) => require('../server').createApp({ ...o, env }) });
+  const srv = await new Promise((resolve) => { const s = require('node:http').createServer(handler).listen(0, () => resolve(s)); });
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  assert.equal((await fetch(`${url}/healthz`)).status, 200);
+  failPut = true;
+  const res = await fetch(`${url}/enquiries`, { ...form({ name: 'Unsaved Person', phone: '+233 24 555 0001', message: 'hi' }), redirect: 'manual' });
+  assert.equal(res.status, 503, 'a failed upload must not report success');
+  srv.close();
+});
