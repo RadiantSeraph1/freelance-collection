@@ -44,40 +44,58 @@
   // Photo gallery: thumbnails swap the main photo
   document.querySelectorAll('[data-gallery]').forEach(function (gallery) {
     var main = gallery.querySelector('[data-gallery-main]');
-    gallery.querySelectorAll('[data-gallery-thumb]').forEach(function (thumb) {
+    var photos = [];
+    try { photos = JSON.parse(gallery.getAttribute('data-photos') || '[]'); } catch (e) {}
+    // Track which photo is currently shown so the lightbox opens on it (SH-06),
+    // starting from whatever the main image displays.
+    var current = 0;
+    if (main) { var at = photos.indexOf(main.getAttribute('src')); if (at >= 0) current = at; }
+    var thumbs = gallery.querySelectorAll('[data-gallery-thumb]');
+    thumbs.forEach(function (thumb) {
       thumb.addEventListener('click', function () {
-        main.src = thumb.getAttribute('data-full');
-        main.alt = thumb.getAttribute('data-alt') || '';
-        gallery.querySelectorAll('[data-gallery-thumb]').forEach(function (t) { t.removeAttribute('aria-current'); });
+        var full = thumb.getAttribute('data-full');
+        if (main) { main.src = full; main.alt = thumb.getAttribute('data-alt') || ''; }
+        var idx = photos.indexOf(full);
+        if (idx >= 0) current = idx;
+        thumbs.forEach(function (t) { t.removeAttribute('aria-current'); });
         thumb.setAttribute('aria-current', 'true');
       });
     });
 
-    // Lightbox: browse every photo full-size (not just the four shown)
-    var photos = [];
-    try { photos = JSON.parse(gallery.getAttribute('data-photos') || '[]'); } catch (e) {}
-    if (photos.length < 1) return;
+    if (!main || photos.length < 1) return;
+
+    // Lightbox dialog: browse every photo full-size, focus-trapped and keyboard-driven.
     var box = document.createElement('div');
     box.className = 'lightbox';
     box.setAttribute('hidden', '');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'Photo viewer');
     box.innerHTML = '<div class="lightbox-inner">'
       + '<button type="button" class="lb-close" aria-label="Close">\u00d7</button>'
       + '<button type="button" class="lb-prev" aria-label="Previous photo">\u2039</button>'
       + '<img class="lb-img" alt="">'
       + '<button type="button" class="lb-next" aria-label="Next photo">\u203a</button>'
-      + '<div class="lb-count"></div></div>';
+      + '<div class="lb-count" aria-live="polite"></div></div>';
     document.body.appendChild(box);
     var img = box.querySelector('.lb-img');
     var count = box.querySelector('.lb-count');
-    var i = 0;
-    function show(n) { i = (n + photos.length) % photos.length; img.src = photos[i]; count.textContent = (i + 1) + ' / ' + photos.length; }
-    function open(n) { show(n); box.removeAttribute('hidden'); document.body.style.overflow = 'hidden'; }
-    function close() { box.setAttribute('hidden', ''); document.body.style.overflow = ''; }
+    var closeBtn = box.querySelector('.lb-close');
+    var btns = box.querySelectorAll('button');
+    var i = 0, lastFocus = null;
+    function show(n) { i = (n + photos.length) % photos.length; current = i; img.src = photos[i]; count.textContent = (i + 1) + ' / ' + photos.length; }
+    function open(n) { lastFocus = document.activeElement; show(n); box.removeAttribute('hidden'); document.body.style.overflow = 'hidden'; closeBtn.focus(); }
+    function close() { box.setAttribute('hidden', ''); document.body.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+    // The main image opens the viewer on the photo it is showing, via mouse or keyboard.
     main.style.cursor = 'zoom-in';
-    main.addEventListener('click', function () { open(0); });
+    main.setAttribute('role', 'button');
+    main.setAttribute('tabindex', '0');
+    main.setAttribute('aria-label', 'Open photo viewer');
+    main.addEventListener('click', function () { open(current); });
+    main.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(current); } });
     var more = gallery.querySelector('[data-gallery-more]');
-    if (more) more.addEventListener('click', function (e) { e.stopPropagation(); open(0); });
-    box.querySelector('.lb-close').addEventListener('click', close);
+    if (more) more.addEventListener('click', function (e) { e.stopPropagation(); open(current); });
+    closeBtn.addEventListener('click', close);
     box.querySelector('.lb-prev').addEventListener('click', function () { show(i - 1); });
     box.querySelector('.lb-next').addEventListener('click', function () { show(i + 1); });
     box.addEventListener('click', function (e) { if (e.target === box || e.target.className === 'lightbox-inner') close(); });
@@ -86,6 +104,11 @@
       if (e.key === 'Escape') close();
       else if (e.key === 'ArrowLeft') show(i - 1);
       else if (e.key === 'ArrowRight') show(i + 1);
+      else if (e.key === 'Tab') {
+        var first = btns[0], last = btns[btns.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     });
   });
 

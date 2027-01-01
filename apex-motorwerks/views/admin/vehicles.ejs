@@ -6,18 +6,18 @@
 </div>
 
 <div class="panel">
-  <table>
+  <div class="table-wrap stack"><table>
     <thead><tr><th></th><th>Ref</th><th>Vehicle</th><th>Year</th><th>Status</th><th>Enquiries</th><th></th></tr></thead>
     <tbody>
       <% vehicles.forEach(function (v) { %>
       <tr>
-        <td><% if (v.image_url) { %><img class="thumb" src="<%= thumb(v.image_url) %>" alt=""><% } %></td>
-        <td class="mono"><%= v.ref %><% if (v.featured) { %> <span class="pill">★</span><% } %></td>
-        <td><strong><%= v.make %> <%= v.model %></strong><br><span class="muted"><%= v.variant || '' %></span></td>
-        <td><%= v.year %></td>
-        <td><span class="pill <%= v.status %>"><%= label(v.status) %></span></td>
-        <td><%= v.enquiries %></td>
-        <td>
+        <td class="col-thumb"><% if (v.image_url) { %><img class="thumb" src="<%= thumb(v.image_url) %>" alt=""><% } %></td>
+        <td class="mono" data-label="Ref"><%= v.ref %><% if (v.featured) { %> <span class="pill">★</span><% } %></td>
+        <td data-label="Vehicle"><strong><%= v.make %> <%= v.model %></strong><br><span class="muted"><%= v.variant || '' %></span></td>
+        <td data-label="Year"><%= v.year %></td>
+        <td data-label="Status"><span class="pill <%= v.status %>"><%= label(v.status) %></span></td>
+        <td data-label="Enquiries"><%= v.enquiries %></td>
+        <td class="col-action" data-label="">
           <div class="actions">
             <a class="btn sm ghost" href="/inventory/<%= v.id %>"><%- icon('eye') %></a>
             <a class="btn sm" href="/admin/vehicles/<%= v.id %>/edit"><%- icon('pencil') %></a>
@@ -30,7 +30,7 @@
       </tr>
       <% }); %>
     </tbody>
-  </table>
+  </table></div>
 </div>
 
 <%- include('../partials/admin-foot') %>

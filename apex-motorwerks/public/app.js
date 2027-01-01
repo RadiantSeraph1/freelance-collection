@@ -156,24 +156,36 @@
     var imgEl = lb.querySelector('img');
     var countEl = lb.querySelector('.lb-count');
     var list = triggers.map(function (t) { return t.getAttribute('data-lb'); });
-    var i = 0;
+    var closeBtn = lb.querySelector('.lb-close');
+    var lbBtns = [].slice.call(lb.querySelectorAll('button'));
+    var i = 0, lastFocus = null;
+    // Dialog semantics for assistive tech (SH-06).
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.setAttribute('aria-label', 'Photo viewer');
+    if (countEl) countEl.setAttribute('aria-live', 'polite');
     function show(n) {
       i = (n + list.length) % list.length;
       imgEl.src = list[i];
       if (countEl) countEl.textContent = (i + 1) + ' / ' + list.length;
     }
-    function open(n) { show(n); lb.classList.add('open'); document.body.style.overflow = 'hidden'; }
-    function close() { lb.classList.remove('open'); document.body.style.overflow = ''; }
+    function open(n) { lastFocus = document.activeElement; show(n); lb.classList.add('open'); document.body.style.overflow = 'hidden'; if (closeBtn) closeBtn.focus(); }
+    function close() { lb.classList.remove('open'); document.body.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
     triggers.forEach(function (t, n) { t.addEventListener('click', function () { open(n); }); });
-    lb.querySelector('.lb-close').addEventListener('click', close);
+    closeBtn.addEventListener('click', close);
     lb.querySelector('.lb-next').addEventListener('click', function () { show(i + 1); });
     lb.querySelector('.lb-prev').addEventListener('click', function () { show(i - 1); });
     lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
     document.addEventListener('keydown', function (e) {
       if (!lb.classList.contains('open')) return;
       if (e.key === 'Escape') close();
-      if (e.key === 'ArrowRight') show(i + 1);
-      if (e.key === 'ArrowLeft') show(i - 1);
+      else if (e.key === 'ArrowRight') show(i + 1);
+      else if (e.key === 'ArrowLeft') show(i - 1);
+      else if (e.key === 'Tab' && lbBtns.length) {
+        var first = lbBtns[0], last = lbBtns[lbBtns.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     });
   }
 

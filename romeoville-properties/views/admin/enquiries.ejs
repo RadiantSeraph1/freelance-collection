@@ -7,15 +7,15 @@
     <div class="actions"><button class="btn"><%- icon('filter') %> Filter</button> <a href="/admin/enquiries">Clear</a></div>
   </form>
   <% if (enquiries.length) { %>
-  <div class="table-wrap"><table>
+  <div class="table-wrap stack"><table>
     <thead><tr><th>Received</th><th>Customer</th><th>Property</th><th>Source</th><th>Stage</th><th>Assigned to</th><th>Next follow-up</th></tr></thead>
     <tbody><% enquiries.forEach((e) => { const open = !['won','lost'].includes(e.status); %><tr>
-      <td><%= e.created_at.slice(0, 10) %></td>
-      <td><a href="/admin/enquiries/<%= e.id %>"><%= e.name %></a></td>
-      <td><%= e.ref || 'General' %></td><td><%= label(e.source) %></td>
-      <td><span class="badge <%= e.status === 'new' ? 'warn' : e.status === 'won' ? 'ok' : e.status === 'lost' ? 'bad' : 'info' %>"><%= label(e.status) %></span></td>
-      <td><%= e.assigned_to || 'Unassigned' %></td>
-      <td><% if (open && e.next_follow_up) { %><span class="<%= e.next_follow_up <= e.today ? 'overdue' : '' %>"><%= e.next_follow_up %></span><% } else if (open) { %><span class="overdue">Not set</span><% } else { %>–<% } %></td>
+      <td data-label="Received"><%= e.created_at.slice(0, 10) %></td>
+      <td data-label="Customer"><a href="/admin/enquiries/<%= e.id %>"><%= e.name %></a></td>
+      <td data-label="Property"><%= e.ref || 'General' %></td><td data-label="Source"><%= label(e.source) %></td>
+      <td data-label="Stage"><span class="badge <%= e.status === 'new' ? 'warn' : e.status === 'won' ? 'ok' : e.status === 'lost' ? 'bad' : 'info' %>"><%= label(e.status) %></span></td>
+      <td data-label="Assigned to"><%= e.assigned_to || 'Unassigned' %></td>
+      <td data-label="Follow-up"><% if (open && e.next_follow_up) { %><span class="<%= e.next_follow_up <= e.today ? 'overdue' : '' %>"><%= e.next_follow_up %></span><% } else if (open) { %><span class="overdue">Not set</span><% } else { %>–<% } %></td>
     </tr><% }) %></tbody>
   </table></div>
   <% } else { %><p class="empty">No enquiries match.</p><% } %>
