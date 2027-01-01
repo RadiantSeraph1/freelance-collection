@@ -132,7 +132,7 @@ const VEHICLES = [
   },
 ];
 
-function seed(db, { adminUser = 'admin', adminPassword = 'admin123' } = {}) {
+function seed(db, { adminUser = 'admin', adminPassword = 'admin123', demo = true } = {}) {
   // Admin credential is sourced from ADMIN_PASSWORD/ADMIN_USER on every boot, so
   // changing the env var (and redeploying) updates the login even when the
   // database was restored from a persisted snapshot.
@@ -142,6 +142,9 @@ function seed(db, { adminUser = 'admin', adminPassword = 'admin123' } = {}) {
   } else {
     db.prepare('UPDATE users SET username = ?, password_hash = ? WHERE id = (SELECT MIN(id) FROM users)').run(adminUser, hashPassword(adminPassword));
   }
+  // A real dealer deployment (SEED_DEMO=off or REAL_MODE=on) keeps only its admin
+  // login and starts with an empty inventory instead of demonstration vehicles.
+  if (!demo) return;
   const vehicleCount = db.prepare('SELECT COUNT(*) AS n FROM vehicles').get().n;
   if (vehicleCount === 0) {
     const insert = db.prepare(`INSERT INTO vehicles

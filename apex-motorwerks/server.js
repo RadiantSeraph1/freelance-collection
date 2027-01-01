@@ -53,7 +53,7 @@ function createApp(options = {}) {
   site.whatsapp = (env.SITE_WHATSAPP || site.phone).replace(/\D/g, '');
 
   const db = openDb(options.dbPath || env.DB_PATH || path.join(__dirname, 'data', 'app.db'));
-  seed(db, { adminUser: env.ADMIN_USER || 'admin', adminPassword: env.ADMIN_PASSWORD || 'admin123' });
+  seed(db, { adminUser: env.ADMIN_USER || 'admin', adminPassword: env.ADMIN_PASSWORD || 'admin123', demo: env.SEED_DEMO !== 'off' && env.REAL_MODE !== 'on' });
 
   const app = express();
   app.locals.db = db;

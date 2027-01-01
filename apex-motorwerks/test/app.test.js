@@ -238,3 +238,10 @@ test('SH-01: a failed save answers 503 instead of reporting success', async () =
   assert.equal(res.status, 503, 'a failed upload must not report success');
   srv.close();
 });
+
+test('SH-02: a real-mode deployment seeds no demo vehicles, only the admin login', () => {
+  const app = require('../server').createApp({ dbPath: ':memory:', env: { ADMIN_PASSWORD: 'p', SESSION_SECRET: 's', UPLOAD_DIR: uploadDir, SEED_DEMO: 'off' } });
+  const d = app.locals.db;
+  assert.equal(d.prepare('SELECT COUNT(*) AS n FROM vehicles').get().n, 0, 'no demo vehicles in real mode');
+  assert.equal(d.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1, 'admin login is still created');
+});

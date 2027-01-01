@@ -50,7 +50,7 @@ const enquiries = [
   [5, 'Nana Adjei', '+233 27 000 0004', '', 'Need office space for a team of 15.', 'social', 'lost', 'Ama', null],
 ];
 
-function seed(db, { adminUser, adminPassword }) {
+function seed(db, { adminUser, adminPassword, demo = true }) {
   // The admin credential is sourced from ADMIN_PASSWORD/ADMIN_USER on every boot,
   // so changing the env var (and redeploying) updates the login even when the
   // database was restored from a persisted snapshot.
@@ -61,7 +61,9 @@ function seed(db, { adminUser, adminPassword }) {
     db.prepare('UPDATE users SET username = ?, password_hash = ? WHERE id = (SELECT MIN(id) FROM users)')
       .run(adminUser, hashPassword(adminPassword));
   }
-  if (db.prepare('SELECT 1 FROM properties LIMIT 1').get()) return;
+  // A real client deployment (SEED_DEMO=off or REAL_MODE=on) keeps only its admin
+  // login and starts with an empty catalogue instead of demonstration listings.
+  if (!demo || db.prepare('SELECT 1 FROM properties LIMIT 1').get()) return;
 
   const insertProperty = db.prepare(`INSERT INTO properties
     (ref, title, type, listing, location, price, currency, bedrooms, bathrooms, size_sqm, featured, description, image_url, gallery)
